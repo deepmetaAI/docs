@@ -6,7 +6,11 @@ import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 
 import { useIsInsideMobileNavigation } from '@/components/MobileNavigation'
-import { getNavigationForPathname, type NavGroup } from '@/lib/navigation'
+import {
+  getNavigationForPathname,
+  normalizePathname,
+  type NavGroup,
+} from '@/lib/navigation'
 
 function useInitialValue<T>(value: T, condition = true) {
   let initialValue = useRef(value).current
@@ -65,7 +69,9 @@ function NavigationGroup({
   className?: string
 }) {
   let isInsideMobileNavigation = useIsInsideMobileNavigation()
-  let pathname = useInitialValue(usePathname(), isInsideMobileNavigation)
+  let pathname = normalizePathname(
+    useInitialValue(usePathname(), isInsideMobileNavigation),
+  )
 
   return (
     <li className={clsx('mt-6', className)}>
@@ -92,7 +98,7 @@ export function Navigation(props: React.ComponentPropsWithoutRef<'nav'>) {
   return (
     <nav {...props}>
       <ul role="list">
-        <TopLevelNavItem href="/docs/zh-CN">API文档</TopLevelNavItem>
+        <TopLevelNavItem href="/docs/zh-CN">API 文档</TopLevelNavItem>
         {navigation.map((group, groupIndex) => (
           <NavigationGroup
             key={group.title}

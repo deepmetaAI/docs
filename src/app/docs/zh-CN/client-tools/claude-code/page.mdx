@@ -29,23 +29,23 @@ export const metadata = {
 
 根据您的操作系统，找到并打开 Claude Code 的配置文件：
 
-**MacOS / Linux:**
+**macOS / Linux:**
 
-```bash
+```text
 ~/.claude/settings.json
 ```
 
 **Windows:**
 
-```bash
+```text
 %USERPROFILE%\.claude\settings.json
 ```
 
-您可以使用任何文本编辑器打开此文件。
+您可以使用任何文本编辑器打开此文件（如果文件不存在，请先新建）。
 
 ### 2. 修改配置
 
-在 `settings.json` 文件中，找到 `env` 部分，将其内容替换为以下配置：
+在 `settings.json` 文件中，添加或更新 `env` 字段内容（若文件内已有其他配置项，仅合并 `env` 部分即可）：
 
 ```json
 {
@@ -111,11 +111,9 @@ export const metadata = {
 
 ### 配置文件在哪里？
 
-- **MacOS / Linux**: `~/.claude/settings.json`
+- **macOS / Linux**: `~/.claude/settings.json`
 - **Windows**: `%USERPROFILE%\.claude\settings.json`
 
 ### 超时怎么办？
 
 如果遇到超时问题，可以适当增加 `API_TIMEOUT_MS` 的值，例如设置为 `900000`（15分钟）。
-
----

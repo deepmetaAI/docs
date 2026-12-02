@@ -50,7 +50,7 @@ Cloubic 目前已支持对 Sora、Veo、Vidu、Wan、Seedance 等文生视频大
 
     <Properties>
       <Property name="model" type="string" required>
-        用于生成视频的模型 ID，可选值：`viduq2`、`viduq1`、`vidu1.5`
+        用于生成视频的模型 ID，可选值：`viduq2`、`viduq1`、`vidu2.0`、`vidu1.5`
       </Property>
       <Property name="prompt" type="string" required>
         文本提示词，生成视频的文本描述。字符串长度不能超过 2000 字符
@@ -72,7 +72,7 @@ Cloubic 目前已支持对 Sora、Veo、Vidu、Wan、Seedance 等文生视频大
         分辨率参数。viduq2(1-10秒) 默认 720p，可选 540p、720p、1080p；viduq1(5秒) 默认 1080p；vidu1.5(4秒) 默认 360p，可选 360p、720p、1080p；vidu1.5(8秒) 默认 720p
       </Property>
       <Property name="metadata" type="object">
-        扩展参数（JSON 字符串格式），如 `negative_prompt`、`style`、`quality_level` 等
+        扩展参数（JSON 对象格式），如 `negative_prompt`、`style`、`quality_level` 等
       </Property>
     </Properties>
 
@@ -239,7 +239,7 @@ axios.post(url, data, { headers })
 
     <Properties>
       <Property name="model" type="string" required>
-        用于生成视频的模型 ID，可选值：`viduq2`、`viduq1`、`vidu1.5`
+        用于生成视频的模型 ID，可选值：`viduq2`、`viduq1`、`vidu2.0`、`vidu1.5`
       </Property>
       <Property name="prompt" type="string" required>
         文本提示词，生成视频的文本描述。字符串长度不能超过 2000 字符
@@ -264,7 +264,7 @@ axios.post(url, data, { headers })
         分辨率参数。viduq2-pro-fast(1-10秒) 默认 720p，可选 720p、1080p；viduq2-pro(1-10秒) 默认 720p，可选 540p、720p、1080p；viduq2-turbo(1-10秒) 默认 720p，可选 540p、720p、1080p；viduq1(5秒) 默认 1080p；viduq1-classic(5秒) 默认 1080p；vidu2.0(4秒) 默认 360p，可选 360p、720p、1080p；vidu2.0(8秒) 默认 720p；vidu1.5(4秒) 默认 360p，可选 360p、720p、1080p；vidu1.5(8秒) 默认 720p
       </Property>
       <Property name="metadata" type="object">
-        扩展参数（JSON 字符串格式），如 `negative_prompt`、`style`、`quality_level` 等
+        扩展参数（JSON 对象格式），如 `negative_prompt`、`style`、`quality_level` 等
       </Property>
     </Properties>
   </Col>
@@ -334,7 +334,7 @@ curl -X POST https://api.cloubic.com/v1/video/generations \
 
     <Properties>
       <Property name="model" type="string" required>
-        用于生成视频的模型 ID，可选值：`viduq2`、`viduq1`、`vidu1.5`
+        用于生成视频的模型 ID，可选值：`viduq2`、`viduq1`、`vidu2.0`、`vidu1.5`
       </Property>
       <Property name="prompt" type="string" required>
         文本提示词，生成视频的文本描述。字符串长度不能超过 2000 字符
@@ -359,7 +359,7 @@ curl -X POST https://api.cloubic.com/v1/video/generations \
         分辨率参数。viduq2-pro-fast(1-8秒) 默认 720p，可选 720p、1080p；viduq2-pro(1-8秒) 默认 720p，可选 540p、720p、1080p；viduq2-turbo(1-8秒) 默认 720p，可选 540p、720p、1080p；viduq1 和 viduq1-classic(5秒) 默认 1080p；vidu2.0(4秒) 默认 360p，可选 360p、720p、1080p；vidu2.0(8秒) 默认 720p；vidu1.5(4秒) 默认 360p，可选 360p、720p、1080p；vidu1.5(8秒) 默认 720p
       </Property>
       <Property name="metadata" type="object">
-        扩展参数（JSON 字符串格式），如 `negative_prompt`、`style`、`quality_level` 等
+        扩展参数（JSON 对象格式），如 `negative_prompt`、`style`、`quality_level` 等
       </Property>
     </Properties>
   </Col>
@@ -423,7 +423,7 @@ curl -X POST https://api.cloubic.com/v1/video/generations \
 
     <Properties>
       <Property name="model" type="string" required>
-        用于生成视频的模型 ID，可选值：`viduq2`、`viduq1`、`vidu1.5`
+        用于生成视频的模型 ID，可选值：`viduq2`、`viduq1`、`vidu2.0`、`vidu1.5`
       </Property>
       <Property name="prompt" type="string" required>
         文本提示词，生成视频的文本描述。字符串长度不能超过 2000 字符
@@ -445,7 +445,7 @@ curl -X POST https://api.cloubic.com/v1/video/generations \
         分辨率参数。viduq2(1-10秒) 默认 720p，可选 540p、720p、1080p；viduq1(5秒) 默认 1080p；vidu2.0(4秒) 默认 360p，可选 360p、720p；vidu1.5(4秒) 默认 360p，可选 360p、720p、1080p；vidu1.5(8秒) 默认 720p
       </Property>
       <Property name="metadata" type="object">
-        扩展参数（JSON 字符串格式），如 `negative_prompt`、`style`、`quality_level`、`subjects` 等。⚠️注意：参考生图场景必须传 `subjects` 参数，包含 `id`（主体 id）、`images`（图片 url 数组，最多 3 张）、`voice_id`（音色 ID，可选）
+        扩展参数（JSON 对象格式），如 `negative_prompt`、`style`、`quality_level`、`subjects` 等。⚠️注意：参考生视频场景必须传 `subjects` 参数，包含 `id`（主体 id）、`images`（图片 url 数组，最多 3 张）、`voice_id`（音色 ID，可选）
       </Property>
     </Properties>
   </Col>
@@ -463,15 +463,15 @@ curl -X POST https://api.cloubic.com/v1/video/generations \
         "subjects": [
             {
                 "id": "1",
-                "images": ["https://h2.inkwai.com/bs2/upload-ylab-stunt/se/ai_portal_queue_mmu_image_upscale_aiweb/3214b798-e1b4-4b00-b7af-72b5b0417420_raw_image_0.jpg"]
+                "images": ["https://example.com/subject-1.jpg"]
             },
             {
                 "id": "2",
-                "images": ["https://h2.inkwai.com/bs2/upload-ylab-stunt/se/ai_portal_queue_mmu_image_upscale_aiweb/3214b798-e1b4-4b00-b7af-72b5b0417420_raw_image_0.jpg"]
+                "images": ["https://example.com/subject-2.jpg"]
             },
             {
                 "id": "3",
-                "images": ["https://h2.inkwai.com/bs2/upload-ylab-stunt/se/ai_portal_queue_mmu_image_upscale_aiweb/3214b798-e1b4-4b00-b7af-72b5b0417420_raw_image_0.jpg"]
+                "images": ["https://example.com/subject-3.jpg"]
             }
         ]
     }
@@ -562,7 +562,7 @@ curl https://api.cloubic.com/v1/video/generations/{task_id} \
         "metadata": null,
         "status": "succeeded",
         "task_id": "897408604372475904",
-        "url": "string"
+        "url": "https://example.com/video.mp4"
     }
 }
 ```

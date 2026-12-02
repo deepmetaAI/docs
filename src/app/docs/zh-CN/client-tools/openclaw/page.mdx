@@ -1,9 +1,13 @@
+export const metadata = {
+  title: 'OpenClaw 配置',
+  description: 'OpenClaw 安装配置与接入 Cloubic API、飞书机器人完整指南。',
+}
+
 # OpenClaw 新手保姆级安装配置指南
 
+欢迎来到 OpenClaw！本文将手把手带你完成从环境准备、软件安装到连接飞书的全过程，让你快速上手这个强大的自动化工具。{{ className: 'lead' }}
 
-欢迎来到 OpenClaw！本文将手把手带你完成从环境准备、软件安装到连接飞书的全过程，让你快速上手这个强大的自动化工具。
-
-**官方文档**：[https://docs.openclaw.ai](https://cloud.tencent.com/developer/tools/blog-entry?target=https%3A%2F%2Fdocs.openclaw.ai&objectId=2635123&objectType=1&contentType=undefined)
+**官方文档**：[https://docs.openclaw.ai](https://docs.openclaw.ai)
 
 ## 📋 一、准备工作（前置条件）
 
@@ -11,20 +15,20 @@
 
 *   **Node.js 环境**：版本必须 **>= 22**。
 *   **包管理器**：推荐安装 `pnpm`，如果你计划从源代码构建。
-*   **AP密钥（可选但推荐）**：如果你想使用联网搜索功能，可以准备一个 [Brave Search API](https://cloud.tencent.com/developer/tools/blog-entry?target=https%3A%2F%2Fbrave.com%2Fsearch%2Fapi%2F&objectId=2635123&objectType=1&contentType=undefined) 密钥。配置方法很简单：`openclaw configure --section web`。
+*   **API 密钥（可选但推荐）**：如果你想使用联网搜索功能，可以准备一个 [Brave Search API](https://brave.com/search/api/) 密钥。配置方法很简单：`openclaw configure --section web`。
 *   **操作系统提示**：
     *   **macOS**：如果仅使用命令行和网关功能，Node.js 足够。若要构建桌面应用，需安装 Xcode 或 Command Line Tools。
-    *   **Windows**：**强烈推荐使用 WSL2（建议****Ubuntu****）**。原生 Windows 环境未经充分测试，可能会遇到更多兼容性问题。请先安装 WSL2，然后在 WSL 内部进行以下所有操作。
+    *   **Windows**：**强烈推荐使用 WSL2（建议 Ubuntu）**。原生 Windows 环境未经充分测试，可能会遇到更多兼容性问题。请先安装 WSL2，然后在 WSL 内部进行以下所有操作。
 
 ## 🛠️ 二、安装 OpenClaw CLI
 
-本次教程我们将使用 **VS Code** 进行演示。首先，打开 VS Code 的终端
+本次教程我们将使用 **VS Code** 进行演示。首先，打开 VS Code 的终端。
 
 ### 1. 检查 Node.js 版本
 
 在终端输入以下命令，确认 Node 版本在 22 或以上：
 
-```txt
+```bash
 node -v
 ```
 
@@ -62,9 +66,7 @@ openclaw -h
 
 ![Image 47: 验证安装](/images/6578e363527490e8c81e0d61173594dc.png)
 
-## 🛠️ 二、安装 OpenClaw CLI
-
-这是最关键的一步，OpenClaw 提供了一个交互式向导来帮你完成初始设置。
+## 🚀 三、初始化配置（Onboard 向导）
 
 在终端中执行以下命令开始配置：
 
@@ -139,16 +141,24 @@ openclaw onboard
 
 可在终端输入以下命令直接打开 OpenClaw 目录文件夹：
 
-**MacOS / Linux:**
+**macOS:**
 
 ```bash
 open ~/.openclaw
 ```
 
+**Linux:**
+
+```bash
+xdg-open ~/.openclaw
+# 如为无桌面终端环境，可直接编辑配置文件：
+nano ~/.openclaw/openclaw.json
+```
+
 **Windows (WSL):**
 
 ```bash
-explorer.exe ~/.openclaw
+cd ~/.openclaw && explorer.exe .
 ```
 
 ### 步骤 2：修改配置代码
@@ -301,7 +311,7 @@ API Key 存储在本地配置文件中，请妥善保管，不要分享给他人
 ### 第一部分：飞书开发者后台配置
 
 1.   **登录并进入开发者后台**
-    *   访问 [飞书开放平台](https://cloud.tencent.com/developer/tools/blog-entry?target=https%3A%2F%2Fopen.feishu.cn%2F&objectId=2635123&objectType=1&contentType=undefined) 并登录你的账号。
+    *   访问 [飞书开放平台](https://open.feishu.cn/) 并登录你的账号。
     *   点击右上角的头像，选择「开发者后台」。
 
 ![Image 60: 进入开发者后台](/images/45d35c7d2c0813892c31bb07ce6b4e5a.jpg)
@@ -346,80 +356,94 @@ _发布需要管理员审核，通常很快，也可以自己审核自己。_
 
 ### 第二部分：在 OpenClaw CLI 中连接飞书
 
-1.   **进入配置面板**
-2.   回到 VS Code 终端，输入以下命令：openclaw config
-3.   选择 `local`（本地配置）。
+#### 1. 进入配置面板
 
-![Image 70: 进入配置面板](/images/fe12d3fe9f69e25391d75ad781346806.png)
+回到 VS Code 终端，输入以下命令：
 
-1.   **配置通信渠道**
-2.   选择 `Channels` ->`Link` 添加新渠道。
-3.   选择 `feishu`。
+```bash
+openclaw config
+```
 
-![Image 71: 选择飞书渠道](/images/7832938f0bf802f32689dad9869ce7ef.png)
+选择 `local`（本地配置）。
 
-![Image 72: 添加飞书](/images/9b054cc6a57f32db194c45bfef3e6e1f.png)
+![进入配置面板](/images/fe12d3fe9f69e25391d75ad781346806.png)
 
-1.   **安装渠道插件**
-2.   系统检测到缺少飞书插件，选择 `Install` 进行安装。安装完成后，按 `Enter` 键继续。
+#### 2. 配置通信渠道
 
-![Image 73: 安装飞书插件](/images/0f7f41c2612d2d8f8708ec23b52093e1.png)
+选择 `Channels` -> `Configure/link` 添加新渠道，然后选择 `Feishu/Lark（飞书）`。
 
-1.   **填写飞书应用凭证**
-2.   **不要关闭终端！** 现在回到飞书开发者后台，找到你的应用。
-3.   点击左侧菜单的「凭证与基础信息」。
-4.   分别复制 `App ID` 和 `App Secret` 到终端中粘贴。
+![选择飞书渠道](/images/7832938f0bf802f32689dad9869ce7ef.png)
 
-![Image 74: 复制App Secret和ID](/images/f47541783334663b31b98f6bca61ef05.png)
+![添加飞书](/images/9b054cc6a57f32db194c45bfef3e6e1f.png)
 
-![Image 75: 粘贴App Secret](/images/4642f99c4ff47ba19dee0ff0d792b987.png)
+#### 3. 安装渠道插件
 
-![Image 76: 粘贴App ID](/images/e7e6d4b4e6aeac18f5ff4dc8826e287d.png)
+系统检测到缺少飞书插件，选择 `Download from npm (@openclaw/feishu)` 进行安装。安装完成后，按 `Enter` 键继续。
 
-1.   **完成后续配置**
-2.   **Endpoint type**：选择 `im`（实时通讯）。
-3.   **Environment**：根据你的飞书版本选择 `国内` 或 `国际`。
-4.   **Allow group chat**：是否允许群聊使用，选择 `open`。
-5.   看到 `finished` 选项，选择它完成渠道配置。
-6.   之后会询问是否配置私聊访问策略，新手可以先选择 `No` 跳过。
+![安装飞书插件](/images/0f7f41c2612d2d8f8708ec23b52093e1.png)
 
-![Image 77: 选择Endpoint和Environment](/images/ef2b534e101f6426080af59fd0082ae7.png)
+#### 4. 填写飞书应用凭证
 
-![Image 78: 完成配置](/images/dd370426ee902efa670a3b9bab59ccca.png)
+**不要关闭终端！** 回到飞书开发者后台找到你的应用，点击左侧菜单的「凭证与基础信息」，按终端提示依次粘贴 `App Secret` 和 `App ID`。
 
-![Image 79: 跳过私聊策略](/images/fb948ccc3f0b211534608a9661aed9a2.png)
+![复制 App Secret 和 App ID](/images/f47541783334663b31b98f6bca61ef05.png)
 
-1.   **保存并退出**
-2.   一直按 `Esc` 或选择 `Finish` 退出配置面板。
+![粘贴 App Secret](/images/4642f99c4ff47ba19dee0ff0d792b987.png)
 
-![Image 80: 退出配置](/images/29de712850e885e554941442c06b9f4c.png)
+#### 5. 完成后续配置
 
-#### 第三部分：飞书后台最终配置与测试
+- **连接模式（Feishu connection mode）**：选择 `WebSocket (default)`。
+- **飞书域名（Which Feishu domain?）**：根据你的飞书版本选择国内（`feishu.cn`）或国际（`larksuite.com`）。
+- **群聊策略（Group chat policy）**：根据需要选择（如 `Open - respond in all groups (requires mention)`）。
+- 看到 `Finished` 选项，选择它完成渠道配置。
+- 之后会询问是否配置私聊访问策略，可根据团队需求选择是否立即配置或先跳过。
 
-1.   **确保网关已启动** openclaw gateway start
-2.   在终端中，确保 OpenClaw 的网关服务正在运行。如果没有，请启动它：
-3.   **设置飞书事件订阅方式**
-    *   回到飞书开发者后台，点击左侧菜单的「事件与回调」。
-    *   在「订阅方式」卡片中，点击「修改」，将方式改为 **「长连接」**，点击「确认」。OpenClaw 会通过长连接与飞书通信，无需公网地址。
+![选择连接模式与域名](/images/ef2b534e101f6426080af59fd0082ae7.png)
 
-![Image 81: 修改订阅方式](/images/6d9a0e068e2f7d24e9a5f11875ae853d.png)
+![完成渠道配置](/images/dd370426ee902efa670a3b9bab59ccca.png)
 
-![Image 82: 选择长连接](/images/ac54fcf88be64144975a6b7a028e68a7.png)
+![配置私聊访问策略](/images/fb948ccc3f0b211534608a9661aed9a2.png)
 
-1.   **添加消息接收事件**
-    *   在「事件与回调」页面下方，点击「添加事件」。
-    *   搜索并选择 `接收消息` 事件（`im.message.receive_v1`），然后点击「确认添加」。
+#### 6. 保存并退出
 
-![Image 83: 添加接收消息事件](/images/1351fe1861ab9b091f0ad6ea9ecae84c.png)
+按 `Esc` 或选择 `Continue (Done)` 退出配置面板。
 
-2.   **再次发布版本**
-    *   权限和事件都配置好了，需要再次发布一个新版本才能生效。回到「版本管理与发布」，创建一个新版本（如 `1.0.1`）并发布。
+![退出配置](/images/29de712850e885e554941442c06b9f4c.png)
 
-![Image 84: 再次发布版本](/images/c2d59105a9d5054bed28e14af2b40fff.png)
+### 第三部分：飞书后台最终配置与测试
 
-3.   **测试连接**
-    *   现在，去飞书客户端，找到你刚刚创建的这个机器人，给它发送一条消息，比如“hello”。如果一切顺利，你应该能收到 OpenClaw 的回复！
+#### 1. 确保网关已启动
 
-![Image 85: 在这里插入图片描述](/images/b4a6868eddbf3d5df9226152f7fffcf9.jpg)
+在终端中确认 OpenClaw 网关服务正在运行。如果没有，请执行以下命令启动：
+
+```bash
+openclaw gateway start
+```
+
+#### 2. 设置飞书事件订阅方式
+
+- 回到飞书开发者后台，点击左侧菜单的「事件与回调」。
+- 在「订阅方式」卡片中，点击「修改」，将方式改为 **「长连接」**，点击「确认」。OpenClaw 会通过长连接与飞书通信，无需公网地址。
+
+![修改订阅方式](/images/6d9a0e068e2f7d24e9a5f11875ae853d.png)
+
+![选择长连接](/images/ac54fcf88be64144975a6b7a028e68a7.png)
+
+#### 3. 添加消息接收事件
+
+- 在「事件与回调」页面下方，点击「添加事件」。
+- 搜索并选择 `接收消息` 事件（`im.message.receive_v1`），然后点击「确认添加」。
+
+![添加接收消息事件](/images/1351fe1861ab9b091f0ad6ea9ecae84c.png)
+
+#### 4. 再次发布版本
+
+- 权限和事件都配置好了，需要再次发布一个新版本才能生效。回到「版本管理与发布」，创建一个新版本（如 `1.0.1`）并发布。
+
+![再次发布版本](/images/c2d59105a9d5054bed28e14af2b40fff.png)
+
+#### 5. 测试连接
+
+- 现在，去飞书客户端找到你刚刚创建的这个机器人，给它发送一条消息，比如“hello”。如果一切顺利，你应该能收到 OpenClaw 的回复！
 
 恭喜！你已经成功地将 OpenClaw 接入飞书，可以开始探索它的更多强大功能了。祝你使用愉快！

@@ -76,7 +76,7 @@ Cloubic API 在请求失败时会返回 HTTP 状态码和错误信息。接入�
 | `504` | 网关超时 | 上游模型处理超时或网络链路超时 | 缩短输入、降低生成长度、使用流式输出或稍后重试 |
 
 <Note>
-  `4xx` 通常表示请求、认证、权限或额度问题，直接重试一般不会成功。`429` 和 `5xx` 可能是临时问题，可按退避策略重试。
+  除限流引发的 `429` 外，其余 `4xx`（以及余额不足导致的 `429`）通常属于确定性错误，直接重试不会成功；限频 `429` 和 `5xx` 多为临时问题，可按退避策略重试。
 </Note>
 
 ---
@@ -115,7 +115,7 @@ Cloubic API 在请求失败时会返回 HTTP 状态码和错误信息。接入�
     <CodeGroup title="流式错误示例">
 
 ```text {{ title: 'SSE' }}
-data: {"id":"chatcmpl_123","object":"chat.completion.chunk","choices":[{"delta":{"content":"前半段内容"}}]}
+data: {"id":"chatcmpl-123","object":"chat.completion.chunk","created":1735689600,"model":"gpt-4o","choices":[{"index":0,"delta":{"content":"前半段内容"},"finish_reason":null}]}
 
 data: {"error":{"message":"The upstream provider timed out.","type":"server_error","code":"server_error"},"request_id":"req_01JZ2Q7XK4Z8H9Y3R5T6N2P1AA"}
 ```
@@ -146,16 +146,21 @@ async function requestWithRetry(sendRequest, maxRetries = 3) {
     } catch (error) {
       lastError = error
 
-      const status = error.response?.status
+      // 同时兼容官方 SDK（error.status / Fetch Headers）与 axios（error.response）
+      const status = error.status ?? error.response?.status
       const retryable = [429, 500, 502, 503, 504].includes(status)
       if (!retryable || attempt === maxRetries) {
         throw error
       }
 
-      const retryAfter = Number(error.response?.headers?.['retry-after'])
-      const backoff = retryAfter
-        ? retryAfter * 1000
-        : Math.min(1000 * 2 ** attempt, 8000)
+      const rawRetryAfter =
+        error.headers?.get?.('retry-after') ??
+        error.response?.headers?.['retry-after']
+      const retryAfter = Number(rawRetryAfter)
+      const backoff =
+        Number.isFinite(retryAfter) && retryAfter > 0
+          ? retryAfter * 1000
+          : Math.min(1000 * 2 ** attempt, 8000)
       const jitter = Math.floor(Math.random() * 300)
 
       await new Promise((resolve) => setTimeout(resolve, backoff + jitter))
@@ -174,8 +179,8 @@ async function requestWithRetry(sendRequest, maxRetries = 3) {
 
 ## 排查清单
 
-1. 确认 `base_url` 是否为 `https://api.cloubic.com/v1`，接口路径是否正确。
-2. 确认请求头包含 `Authorization: Bearer YOUR_API_KEY`，并且密钥来自当前账户或组织。
+1. 确认 `base_url` 与协议匹配：OpenAI 兼容接口为 `https://api.cloubic.com/v1`，Anthropic SDK 为 `https://api.cloubic.com`（不带 `/v1`），并确认接口路径正确。
+2. 确认鉴权头正确（如 `Authorization: Bearer YOUR_API_KEY`，Anthropic/Gemini 原生接口按对应文档传入 `x-api-key` 或 `x-goog-api-key`），且密钥来自当前账户或组织。
 3. 在模型广场确认模型 ID、可用端点、上下文长度、输入类型和输出能力。
 4. 检查请求 JSON 是否合法，`Content-Type` 是否为 `application/json`。
 5. 对 `429` 错误，检查余额、套餐额度、QPS、并发和 token 速率限制。

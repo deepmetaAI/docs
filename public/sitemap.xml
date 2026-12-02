@@ -1,27 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/sdk-integration/sdk-openai</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN/client-tools/cherry-studio</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/sdk-integration/sdk-anthropic</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN/client-tools/claude-code</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/sdk-integration/sdk-google</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN/client-tools/openclaw</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/text-chat/chat-completions</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN/embedding-rerank/embedding-rerank</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/error-codes</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/image-generation/image-doubao</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/image-generation/image-gemini</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -36,17 +46,32 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-sora</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/sdk-integration/sdk-anthropic</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-vidu</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN/sdk-integration/sdk-google</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-kling</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN/sdk-integration/sdk-openai</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/text-chat/chat-completions</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-doubao-seedance-2</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -56,12 +81,47 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-wan</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-kling</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs.cloubic.com/docs/zh-CN/client-tools/cherry-studio</loc>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-magi-2</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-minimax</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-minimax-h3</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-sdance-2-5</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-sora</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-veo</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-vidu</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs.cloubic.com/docs/zh-CN/video-generation/video-wan</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

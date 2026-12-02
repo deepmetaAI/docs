@@ -5,7 +5,9 @@ export const metadata = {
 
 # 创建对话请求（Gemini）
 
-Cloubic 的 Gemini 原生 Chat Completions 接口面向已经接入 Google Gemini 生态的团队，提供一条与官方接口格式高度一致的迁移路径。平台在协议层兼容 Gemini 官方 `models/{model}:streamGenerateContent / generateContent` 规范：请求体沿用 model、contents（多模态内容块）、tools、toolConfig 等字段设计，并支持流式响应与函数调用。{{ className: 'lead' }}
+<OverseasAccessNotice />
+
+Cloubic 的 Gemini 原生接口面向已经接入 Google Gemini 生态的团队，提供一条与官方接口格式高度一致的迁移路径。平台在协议层兼容 Gemini 官方 `models/{model}:generateContent` 与 `models/{model}:streamGenerateContent` 规范：路径指定模型名称，请求体沿用 `contents`（多模态内容块）、`tools`、`toolConfig` 等字段设计，并支持流式响应与函数调用。{{ className: 'lead' }}
 
 <Note>
   Gemini 官方 SDK 不支持 base_url 切换，只能使用 REST API 的方式调用 Cloubic 的 Gemini 接口。
@@ -64,30 +66,29 @@ curl "https://api.cloubic.com/v1beta/models/gemini-2.0-flash:generateContent?key
   <Property name="contents" type="object array" required>
     与模型当前对话的内容，对于单轮查询，这是单个实例。对于多轮查询（例如聊天），这是包含对话历史记录和最新请求的重复字段。
     - **role** `string` (可选)：内容的制作方，必须是 "user" 或 "model"。
-    - **parts** `object array` (必须)：`part` 由具有关联数据类型的数据组成。
-      - **thought** `bool` (可选)：表示相应部分是否由模型生成。
+    - **parts** `object array` (必须)：`part` 由具有关联数据类型的数据组成，每条 part 仅设置以下内容字段之一。
+      - **thought** `bool` (可选)：指示该部分是否为模型的思考过程（thought）。
       - **thoughtSignature** `string` (可选)：一种不透明的思路签名，以便在后续请求中重复使用；使用 base64 编码的字符串。
       - **partMetadata** `object` (可选)：与部件关联的自定义元数据。
-      - **data** `Union type` (必须)：
-        - **text** `string`：内嵌文本。
-        - **inlineData** `object`：
-          - **mimeType** `string`：来源数据的 IANA 标准 MIME 类型。示例：image/png、image/jpeg
-          - **data** `string (bytes format)`：媒体格式的原始字节，使用 base64 编码的字符串。
-        - **functionCall** `object`：
-          - **name** `string` (必填)：要调用的函数名称，必须是 a-z、A-Z、0-9 或包含下划线和短划线，长度上限为 64。
-          - **args** `object (Struct format)` (可选)：以 JSON 对象格式表示的函数参数和值。
-        - **functionResponse** `object`：FunctionCall 的结果输出
-          - **name** `string` (必须)：要调用的函数名称。
-          - **response** `object (Struct format)` (必须)：以 JSON 对象格式表示的函数响应。
-        - **fileData** `object`：基于 URI 的数据
-          - **mimeType** `string` (可选)：来源数据的 IANA 标准 MIME 类型。
-          - **fileUri** `string` (必须)：URI
-        - **executableCode** `object`：模型生成的旨在执行的代码。
-          - **language** `enum` (必须)：code 的编程语言。
-          - **code** `string` (必须)：code 代码
-        - **codeExecutionResult** `object`：执行 ExecutableCode 的结果。
-          - **outcome** `enum` (必须)：代码执行结果
-          - **output** `string` (可选)：如果代码执行成功，则包含 stdout；否则包含 stderr 或其他说明。
+      - **text** `string`：内嵌文本。
+      - **inlineData** `object`：
+        - **mimeType** `string`：来源数据的 IANA 标准 MIME 类型。示例：image/png、image/jpeg
+        - **data** `string (bytes format)`：媒体格式的原始字节，使用 base64 编码的字符串。
+      - **functionCall** `object`：
+        - **name** `string` (必填)：要调用的函数名称，必须是 a-z、A-Z、0-9 或包含下划线和短划线，长度上限为 64。
+        - **args** `object (Struct format)` (可选)：以 JSON 对象格式表示的函数参数和值。
+      - **functionResponse** `object`：FunctionCall 的结果输出
+        - **name** `string` (必须)：要调用的函数名称。
+        - **response** `object (Struct format)` (必须)：以 JSON 对象格式表示的函数响应。
+      - **fileData** `object`：基于 URI 的数据
+        - **mimeType** `string` (可选)：来源数据的 IANA 标准 MIME 类型。
+        - **fileUri** `string` (必须)：URI
+      - **executableCode** `object`：模型生成的旨在执行的代码。
+        - **language** `enum` (必须)：code 的编程语言。
+        - **code** `string` (必须)：code 代码
+      - **codeExecutionResult** `object`：执行 ExecutableCode 的结果。
+        - **outcome** `enum` (必须)：代码执行结果
+        - **output** `string` (可选)：如果代码执行成功，则包含 stdout；否则包含 stderr 或其他说明。
   </Property>
   <Property name="tools" type="object array">
     仅限输入。不可变。模型可能用于生成下一个回答的 Tools 列表。
@@ -108,7 +109,7 @@ curl "https://api.cloubic.com/v1beta/models/gemini-2.0-flash:generateContent?key
   <Property name="generationConfig" type="object">
     模型生成和输出的配置选项。
     - **stopSequences** `string array` (可选)：将停止输出生成的字符序列集（最多 5 个）。
-    - **responseMimeType** `string` (可选)：生成的候选文本的 MIME 类型。支持的 MIME 类型包括：text/plain（默认）文本输出。
+    - **responseMimeType** `string` (可选)：生成的候选文本的 MIME 类型。支持的 MIME 类型包括：`text/plain`（默认）、`application/json` 等。
     - **responseSchema** `object` (可选)：生成的候选文本的输出结构，可以是对象、基元或数组。
     - **responseModalities** `enum array` (可选)：请求的响应模态。支持以下模态：
       - `MODALITY_UNSPECIFIED`：默认值。
@@ -127,7 +128,7 @@ curl "https://api.cloubic.com/v1beta/models/gemini-2.0-flash:generateContent?key
     - **logprobs** `integer` (可选)：仅在 responseLogprobs=True 时有效。该数字必须介于 [0, 20] 之间。
     - **speechConfig** `object` (可选)：语音生成配置。
       - **voiceConfig** `object`：单语音输出时的配置。
-      - **multiSpeakerVoiceConfig** `object`：多音箱设置的配置，它与 voiceConfig 字段互斥。
+      - **multiSpeakerVoiceConfig** `object`：多说话人语音配置，它与 voiceConfig 字段互斥。
       - **languageCode** `string`：用于语音合成的语言代码（采用 BCP 47 格式，例如 "en-US"）。
     - **thinkingConfig** `object` (可选)：思考功能的配置。
       - **includeThoughts** `bool`：指示是否在回答中包含想法。
@@ -239,15 +240,8 @@ curl "https://api.cloubic.com/v1beta/models/gemini-2.0-flash:generateContent?key
     "totalTokenCount": 168,
     "cachedContentTokenCount": 0
   },
-  "modelVersion": {
-    "version": "gemini-2.0-flash-exp",
-    "launchDate": {
-      "year": 2024,
-      "month": 12,
-      "day": 11
-    }
-  },
-  "responseId": "chatcmpl-abc123xyz456"
+  "modelVersion": "gemini-2.0-flash",
+  "responseId": "resp_abc123xyz456"
 }
 ```
 
@@ -333,21 +327,40 @@ func main() {
         },
     }
 
-    jsonData, _ := json.Marshal(reqBody)
-    url := "https://api.cloubic.com/v1beta/models/gemini-2.0-flash-exp:generateContent"
-    req, _ := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+    jsonData, err := json.Marshal(reqBody)
+    if err != nil {
+        panic(err)
+    }
+    url := "https://api.cloubic.com/v1beta/models/gemini-2.0-flash:generateContent"
+    req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+    if err != nil {
+        panic(err)
+    }
     req.Header.Set("Content-Type", "application/json")
     req.Header.Set("x-goog-api-key", "YOUR_API_KEY")
 
     client := &http.Client{}
-    resp, _ := client.Do(req)
+    resp, err := client.Do(req)
+    if err != nil {
+        panic(err)
+    }
     defer resp.Body.Close()
 
-    body, _ := io.ReadAll(resp.Body)
+    body, err := io.ReadAll(resp.Body)
+    if err != nil {
+        panic(err)
+    }
+    if resp.StatusCode >= 400 {
+        fmt.Printf("HTTP %d: %s\n", resp.StatusCode, string(body))
+        return
+    }
     var result GeminiResponse
-    json.Unmarshal(body, &result)
-    
-    fmt.Println(result.Candidates[0].Content.Parts[0].Text)
+    if err := json.Unmarshal(body, &result); err != nil {
+        panic(err)
+    }
+    if len(result.Candidates) > 0 && len(result.Candidates[0].Content.Parts) > 0 {
+        fmt.Println(result.Candidates[0].Content.Parts[0].Text)
+    }
 }
 ```
 
@@ -362,10 +375,10 @@ const genAI = new GoogleGenerativeAI('YOUR_API_KEY');
 
 // 非流式调用
 async function main() {
-    const model = genAI.getGenerativeModel({ 
-        model: 'gemini-2.0-flash-exp',
-        baseUrl: 'https://api.cloubic.com'
-    });
+    const model = genAI.getGenerativeModel(
+        { model: 'gemini-2.0-flash' },
+        { baseUrl: 'https://api.cloubic.com' }
+    );
 
     const result = await model.generateContent('你好，请介绍一下你自己');
     console.log(result.response.text());
@@ -382,10 +395,10 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const genAI = new GoogleGenerativeAI('YOUR_API_KEY');
 
 async function main() {
-    const model = genAI.getGenerativeModel({ 
-        model: 'gemini-2.0-flash-exp',
-        baseUrl: 'https://api.cloubic.com'
-    });
+    const model = genAI.getGenerativeModel(
+        { model: 'gemini-2.0-flash' },
+        { baseUrl: 'https://api.cloubic.com' }
+    );
 
     const result = await model.generateContentStream('讲个笑话');
     

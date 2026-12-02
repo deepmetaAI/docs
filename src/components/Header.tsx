@@ -14,7 +14,6 @@ import {
 } from '@/components/MobileNavigation'
 import { useMobileNavigationStore } from '@/components/MobileNavigation'
 import { MobileSearch, Search } from '@/components/Search'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { spaces } from '@/lib/navigation'
 
 function TopLevelNavItem({
@@ -101,7 +100,7 @@ export const Header = forwardRef<
             <MobileSearch />
           </div>
           <div className="hidden min-[416px]:contents">
-            <Button href="https://app.cloubic.com/login">注册</Button>
+            <Button href="https://app.cloubic.com/login">登录 / 注册</Button>
           </div>
         </div>
       </div>
@@ -113,7 +112,7 @@ export const Header = forwardRef<
             {spaces.map((space) => (
               <TopLevelNavItem
                 key={space.slug}
-                href={`/${space.slug}`}
+                href={space.defaultHref}
                 active={currentSpaceSlug === space.slug}
               >
                 {space.name}

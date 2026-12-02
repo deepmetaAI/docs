@@ -48,8 +48,8 @@ Cloubic 已支持 MiniMax H3 视频模型。通过统一的视频生成接口，
       <Property name="model" type="string" required>
         模型 ID：`MiniMax-H3`
       </Property>
-      <Property name="prompt" type="string" required>
-        视频描述文本。也可以在 `content` 中传入 `text`，但最终必须得到非空提示词。
+      <Property name="prompt" type="string">
+        视频描述文本。也可以在 `content` 中传入 `text`，但两者至少需提供一项非空提示词。
       </Property>
       <Property name="content" type="array">
         多模态内容数组，支持 `text`、`image_url`、`video_url` 和 `audio_url`。
@@ -193,14 +193,19 @@ print(response.json())
   <Col>
     <Endpoint method="GET" path="https://api.cloubic.com/v1/video/generations/{task_id}" />
 
+    ### 请求头
+
+    <Properties>
+      <Property name="Authorization" type="string" required>
+        Bearer Token，格式：`Bearer YOUR_API_KEY`
+      </Property>
+    </Properties>
+
     ### 路径参数
 
     <Properties>
       <Property name="task_id" type="string" required>
         创建任务时返回的任务 ID。
-      </Property>
-      <Property name="Authorization" type="string" required>
-        Bearer Token，格式：`Bearer YOUR_API_KEY`
       </Property>
     </Properties>
 

@@ -11,13 +11,15 @@ export type NavGroup = {
 export type Space = {
   name: string
   slug: string
+  defaultHref: string
   navigation: NavGroup[]
 }
 
 export const spaces: Space[] = [
   {
-    name: 'API文档',
+    name: 'API 文档',
     slug: 'docs',
+    defaultHref: '/docs/zh-CN',
     navigation: [
       {
         title: 'Cloubic',
@@ -56,9 +58,9 @@ export const spaces: Space[] = [
           { title: 'Vidu 视频生成', href: '/docs/zh-CN/video-generation/video-vidu' },
           { title: 'Kling 视频生成', href: '/docs/zh-CN/video-generation/video-kling' },
           { title: 'MiniMax 海螺视频生成', href: '/docs/zh-CN/video-generation/video-minimax' },
+          { title: 'MiniMax H3 视频生成', href: '/docs/zh-CN/video-generation/video-minimax-h3' },
           { title: 'Jimeng 视频生成', href: '/docs/zh-CN/video-generation/video-jimeng' },
           { title: 'Seedance 2.0 视频生成', href: '/docs/zh-CN/video-generation/video-doubao-seedance-2' },
-          { title: 'MiniMax H3 视频生成', href: '/docs/zh-CN/video-generation/video-minimax-h3' },
           { title: 'Seedance 2.5 视频生成', href: '/docs/zh-CN/video-generation/video-sdance-2-5' },
           { title: 'MAGI-2 视频生成', href: '/docs/zh-CN/video-generation/video-magi-2' },
           { title: 'Wan 视频生成', href: '/docs/zh-CN/video-generation/video-wan' },
@@ -88,12 +90,19 @@ export const spaces: Space[] = [
   },
 ]
 
+export function normalizePathname(pathname: string): string {
+  if (!pathname || pathname === '/') {
+    return '/'
+  }
+  return pathname.replace(/\/+$/, '')
+}
+
 export function getSpaceBySlug(slug: string): Space | undefined {
   return spaces.find((space) => space.slug === slug)
 }
 
 export function getSpaceFromPathname(pathname: string): Space | undefined {
-  const slug = pathname.split('/')[1]
+  const slug = normalizePathname(pathname).split('/')[1]
   return getSpaceBySlug(slug)
 }
 

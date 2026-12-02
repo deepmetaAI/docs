@@ -109,8 +109,8 @@ Cloubic 目前已支持对 Kling（可灵）视频大模型的统一接入与调
         
         V3 版本：`kling-v3-std`、`kling-v3-pro`
       </Property>
-      <Property name="prompt" type="string" required>
-        文本提示词，生成视频的文本描述（与 `metadata.multi_prompt` 互斥）
+      <Property name="prompt" type="string">
+        文本提示词，生成视频的文本描述（单镜头模式必填，与 `metadata.multi_prompt` 互斥）
       </Property>
       <Property name="duration" type="integer">
         视频时长参数（秒）
@@ -120,7 +120,7 @@ Cloubic 目前已支持对 Kling（可灵）视频大模型的统一接入与调
         V3：可选值 3-15，使用 `multi_prompt` 时需与各镜头时长之和相等
       </Property>
       <Property name="size" type="string">
-        分辨率参数，输出分辨率，格式为宽度x高度，默认 `16:9`
+        视频宽高比（画面比例），默认 `16:9`
         <Options>
           <Option value="16:9" />
           <Option value="1:1" />
@@ -477,7 +477,7 @@ Kling V3 版本支持多镜头视频生成功能，可以通过 `metadata` 参�
         V3：可选值 3-15
       </Property>
       <Property name="size" type="string">
-        分辨率参数，输出分辨率，格式为宽度x高度，默认 `16:9`
+        视频宽高比（画面比例），默认 `16:9`
         <Options>
           <Option value="16:9" />
           <Option value="1:1" />
@@ -701,7 +701,7 @@ curl -X POST https://api.cloubic.com/v1/video/generations \
     <CodeGroup tag="GET" label="/v1/video/generations/{task_id}">
 
 ```bash {{ title: 'cURL' }}
-curl https://api.cloubic.com/v1/video/generations/{video_id} \
+curl https://api.cloubic.com/v1/video/generations/{task_id} \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
@@ -711,7 +711,7 @@ curl https://api.cloubic.com/v1/video/generations/{video_id} \
 
 ```json {{ title: '响应' }}
 {
-  "id": "{video_id}",
+  "id": "task_123456",
   "object": "video",
   "model": "kling-v2-6",
   "created_at": 1640995200,

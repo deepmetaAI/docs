@@ -5,7 +5,9 @@ export const metadata = {
 
 # 创建对话请求（Anthropic）
 
-Cloubic 的 Claude 原生 Chat Completions 接口面向已接入 Claude 生态或计划统一接入多家模型的团队，提供一条与官方接口规格高度一致的接入路径。平台在协议层兼容 POST /v1/messages 等 Claude 官方规范：请求体沿用 model、messages（含多段内容块）、工具调用等字段设计，并支持流式响应与多模态扩展。{{ className: 'lead' }}
+<OverseasAccessNotice />
+
+Cloubic 的 Claude 原生 Messages 接口面向已接入 Claude 生态或计划统一接入多家模型的团队，提供一条与官方接口规格高度一致的接入路径。平台在协议层兼容 POST /v1/messages 等 Claude 官方规范：请求体沿用 model、messages（含多段内容块）、工具调用等字段设计，并支持流式响应与多模态扩展。{{ className: 'lead' }}
 
 ---
 
@@ -37,8 +39,8 @@ Cloubic 的 Claude 原生 Chat Completions 接口面向已接入 Claude 生态�
 from anthropic import Anthropic
 
 client = Anthropic(
-    api_key="my-anthropic-api-key",
-    base_url="https://api.cloubic.com/v1"
+    api_key="YOUR_API_KEY",
+    base_url="https://api.cloubic.com"
 )
 
 message = client.messages.create(
@@ -49,7 +51,7 @@ message = client.messages.create(
     }],
     model="claude-sonnet-4-5-20250929",
 )
-print(message.id)
+print(message.content[0].text)
 ```
     </CodeGroup>
 
@@ -78,22 +80,20 @@ print(message.id)
   <Property name="model" type="ModelParam" required>
     本次调用使用的模型 ID，例如：`claude-3-7-sonnet-latest` 等；也支持传入字符串形式的自定义/未来模型名。
   </Property>
-  <Property name="metadata" type="MetadataParam">
+  <Property name="metadata" type="object">
     描述本次请求的元数据对象，便于你在业务侧做审计、统计、追踪等。
-  </Property>
-  <Property name="user_id" type="string">
-    终端用户的标识（例如经哈希后的用户 ID），用于安全审计和用量分析。
+    - **user_id** `string`：终端用户的标识（例如经哈希后的用户 ID），用于安全审计和用量分析。
   </Property>
   <Property name="service_tier" type="string">
     控制本次请求使用的服务层级：
     - `"auto"`：根据项目配置自动选择（默认）；
     - `"standard_only"`：始终使用标准容量，不使用优先容量。
   </Property>
-  <Property name="stop_sequences" type="Sequence[str]">
+  <Property name="stop_sequences" type="array">
     自定义停止序列列表。模型生成内容遇到任一序列会立即停止，此时响应的 `stop_reason` 为 `"stop_sequence"`，同时 `stop_sequence` 字段会返回命中的具体序列。
   </Property>
   <Property name="stream" type="boolean">
-    是否以 Server-Sent Events 形式增量流式返回结果。目前该参数仅支持 `false`，流式模式需使用专门的流式接口/客户端。
+    是否以 Server-Sent Events（SSE）形式增量流式返回结果，默认 `false`。设为 `true` 时返回流式事件（使用官方 SDK 时也可调用 `messages.stream()` 辅助方法）。
   </Property>
   <Property name="system" type="string | Iterable[TextBlockParam]">
     系统提示词，用于为 Claude 提供统一的角色设定与行为准则（如「你是一名资深 Python 开发助手」等）。可以是简单字符串，也可以是文本块数组。
@@ -184,7 +184,7 @@ print(message.id)
     - **input_tokens** `int`：本次请求中实际使用的输入 token 数。
     - **output_tokens** `int`：本次请求中实际生成的输出 token 数。
     - **server_tool_use** `ServerToolUsage | null`：服务端工具调用的次数统计。
-    - **web_search_requests** `int`：Web 搜索工具请求次数。
+      - **web_search_requests** `int`：Web 搜索工具请求次数。
     - **service_tier** `"standard" | "priority" | "batch" | null`：本次请求实际使用的服务层级。
   </Property>
 </Properties>
@@ -196,41 +196,20 @@ print(message.id)
 ```json
 {
   "id": "msg_013Zva2CMHLNnXjNJJKqJ2EF",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-4-5-20250929",
   "content": [
     {
-      "citations": [
-        {
-          "cited_text": "cited_text",
-          "document_index": 0,
-          "document_title": "document_title",
-          "end_char_index": 0,
-          "file_id": "file_id",
-          "start_char_index": 0,
-          "type": "char_location"
-        }
-      ],
-      "text": "Hi! My name is Claude.",
-      "type": "text"
+      "type": "text",
+      "text": "Hi! My name is Claude."
     }
   ],
-  "model": "claude-sonnet-4-5-20250929",
-  "role": "assistant",
   "stop_reason": "end_turn",
   "stop_sequence": null,
-  "type": "message",
   "usage": {
-    "cache_creation": {
-      "ephemeral_1h_input_tokens": 0,
-      "ephemeral_5m_input_tokens": 0
-    },
-    "cache_creation_input_tokens": 2051,
-    "cache_read_input_tokens": 2051,
-    "input_tokens": 2095,
-    "output_tokens": 503,
-    "server_tool_use": {
-      "web_search_requests": 0
-    },
-    "service_tier": "standard"
+    "input_tokens": 10,
+    "output_tokens": 9
   }
 }
 ```
@@ -321,23 +300,42 @@ func main() {
         },
     }
 
-    jsonData, _ := json.Marshal(reqBody)
-    req, _ := http.NewRequest("POST", 
-        "https://api.cloubic.com/v1/messages", 
+    jsonData, err := json.Marshal(reqBody)
+    if err != nil {
+        panic(err)
+    }
+    req, err := http.NewRequest("POST",
+        "https://api.cloubic.com/v1/messages",
         bytes.NewBuffer(jsonData))
+    if err != nil {
+        panic(err)
+    }
     req.Header.Set("Content-Type", "application/json")
     req.Header.Set("x-api-key", "YOUR_API_KEY")
     req.Header.Set("anthropic-version", "2023-06-01")
 
     client := &http.Client{}
-    resp, _ := client.Do(req)
+    resp, err := client.Do(req)
+    if err != nil {
+        panic(err)
+    }
     defer resp.Body.Close()
 
-    body, _ := io.ReadAll(resp.Body)
+    body, err := io.ReadAll(resp.Body)
+    if err != nil {
+        panic(err)
+    }
+    if resp.StatusCode >= 400 {
+        fmt.Printf("HTTP %d: %s\n", resp.StatusCode, string(body))
+        return
+    }
     var result ClaudeResponse
-    json.Unmarshal(body, &result)
-    
-    fmt.Println(result.Content[0].Text)
+    if err := json.Unmarshal(body, &result); err != nil {
+        panic(err)
+    }
+    if len(result.Content) > 0 {
+        fmt.Println(result.Content[0].Text)
+    }
 }
 ```
 
@@ -380,14 +378,14 @@ const client = new Anthropic({
 });
 
 async function main() {
-    const stream = await client.messages.stream({
-        model: 'claude-3-5-sonnet-20241022',
+    const stream = client.messages.stream({
+        model: 'claude-sonnet-4-5-20250929',
         max_tokens: 1024,
         messages: [{ role: 'user', content: '讲个笑话' }]
     });
 
     for await (const chunk of stream) {
-        if (chunk.type === 'content_block_delta' && 
+        if (chunk.type === 'content_block_delta' &&
             chunk.delta.type === 'text_delta') {
             process.stdout.write(chunk.delta.text);
         }

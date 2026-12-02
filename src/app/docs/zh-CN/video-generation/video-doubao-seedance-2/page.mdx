@@ -19,11 +19,10 @@ Cloubic 目前已支持豆包 Seedance 2.0 系列视频生成模型的统一接�
 
 <Properties>
   <Property name="doubao-seedance-2-0-260128" type="model">
-    对应 `nova-video-2.0`，完整能力版本，支持 480p、720p、1080p。
+    完整能力版本，支持 480p、720p、1080p。
   </Property>
   <Property name="doubao-seedance-2-0-fast-260128" type="model">
-    对应 `nova-video-2.0-fast`，快速版本，延迟更低，支持 480p、720p，不支持
-    1080p。
+    快速版本，延迟更低，支持 480p、720p，不支持 1080p。
   </Property>
 </Properties>
 
@@ -33,7 +32,7 @@ Cloubic 目前已支持豆包 Seedance 2.0 系列视频生成模型的统一接�
 
 <Row>
   <Col>
-    <Endpoint method="POST" path="https://api.omnimaas.cn/v1/video/generations" />
+    <Endpoint method="POST" path="https://api.cloubic.com/v1/video/generations" />
 
     ### 请求头
 
@@ -106,7 +105,7 @@ Cloubic 目前已支持豆包 Seedance 2.0 系列视频生成模型的统一接�
     <CodeGroup tag="POST" label="/v1/video/generations">
 
 ```bash {{ title: 'cURL' }}
-curl -X POST https://api.omnimaas.cn/v1/video/generations \
+curl -X POST https://api.cloubic.com/v1/video/generations \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -148,7 +147,7 @@ curl -X POST https://api.omnimaas.cn/v1/video/generations \
 ```python {{ title: 'Python' }}
 import requests
 
-url = 'https://api.omnimaas.cn/v1/video/generations'
+url = 'https://api.cloubic.com/v1/video/generations'
 
 headers = {
     'Authorization': 'Bearer YOUR_API_KEY',
@@ -172,24 +171,28 @@ print(response.json())
 ```javascript {{ title: 'Node.js' }}
 const axios = require('axios')
 
-const response = await axios.post(
-  'https://api.omnimaas.cn/v1/video/generations',
-  {
-    model: 'doubao-seedance-2-0-fast-260128',
-    content: [{ type: 'text', text: '海浪拍打沙滩,电影感镜头' }],
-    ratio: '16:9',
-    resolution: '720p',
-    duration: 5,
-  },
-  {
-    headers: {
-      Authorization: 'Bearer YOUR_API_KEY',
-      'Content-Type': 'application/json',
+async function main() {
+  const response = await axios.post(
+    'https://api.cloubic.com/v1/video/generations',
+    {
+      model: 'doubao-seedance-2-0-fast-260128',
+      content: [{ type: 'text', text: '海浪拍打沙滩，电影感镜头' }],
+      ratio: '16:9',
+      resolution: '720p',
+      duration: 5,
     },
-  },
-)
+    {
+      headers: {
+        Authorization: 'Bearer YOUR_API_KEY',
+        'Content-Type': 'application/json',
+      },
+    },
+  )
 
-console.log(response.data)
+  console.log(response.data)
+}
+
+main()
 ```
 
     </CodeGroup>
@@ -309,7 +312,7 @@ console.log(response.data)
 
 <Row>
   <Col>
-    <Endpoint method="GET" path="https://api.omnimaas.cn/v1/video/generations/{task_id}" />
+    <Endpoint method="GET" path="https://api.cloubic.com/v1/video/generations/{task_id}" />
 
     ### 请求头
 
@@ -388,7 +391,7 @@ console.log(response.data)
     <CodeGroup tag="GET" label="/v1/video/generations/{task_id}">
 
 ```bash {{ title: 'cURL' }}
-curl https://api.omnimaas.cn/v1/video/generations/cgt-20260513210526-6t5cq \
+curl https://api.cloubic.com/v1/video/generations/cgt-20260513210526-6t5cq \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
@@ -411,9 +414,9 @@ curl https://api.omnimaas.cn/v1/video/generations/cgt-20260513210526-6t5cq \
     "resolution": "720p",
     "seed": "50718",
     "status": "succeeded",
-    "task_id": "cgt-20260614100606-w86tm",
+    "task_id": "cgt-20260513210526-6t5cq",
     "updated_at": 1781402886,
-    "url": "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com/...mp4?X-Tos-Expires=86400",
+    "url": "https://example.com/result.mp4",
     "usage": {
       "completion_tokens": 87300,
       "total_tokens": 87300
@@ -437,7 +440,7 @@ curl https://api.omnimaas.cn/v1/video/generations/cgt-20260513210526-6t5cq \
     "resolution": "720p",
     "seed": "50718",
     "status": "failed",
-    "task_id": "cgt-20260614100606-w86tm",
+    "task_id": "cgt-20260513210526-6t5cq",
     "updated_at": 1781402886,
     "url": "",
     "usage": {
@@ -495,7 +498,7 @@ curl https://api.omnimaas.cn/v1/video/generations/cgt-20260513210526-6t5cq \
 ## 完整轮询示例
 
 ```bash
-RESP=$(curl -sS -X POST "https://api.omnimaas.cn/v1/video/generations" \
+RESP=$(curl -sS -X POST "https://api.cloubic.com/v1/video/generations" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -512,7 +515,7 @@ TASK_ID=$(echo "$RESP" | jq -r '.id // .task_id // .data.task_id')
 echo "task_id=$TASK_ID"
 
 while true; do
-  RESP=$(curl -sS "https://api.omnimaas.cn/v1/video/generations/$TASK_ID" \
+  RESP=$(curl -sS "https://api.cloubic.com/v1/video/generations/$TASK_ID" \
     -H "Authorization: Bearer YOUR_API_KEY")
   STATUS=$(echo "$RESP" | jq -r '.data.status // .status')
   echo "$(date +%T) status=$STATUS"
@@ -535,16 +538,16 @@ done
 如果参考图片、视频或音频文件较大，建议先通过素材库登记素材。素材可归入素材组，便于后续管理和查询。
 
 <Note>
-  真人素材认证接口需要后台存在支持真人素材认证的 DoubaoVideo 渠道，并且当前用户或分组能够选中对应模型。建议请求体携带 `model`，用于系统内渠道选择。
+  真人素材认证接口需开通对应模型权限，建议请求体携带 `model` 用于路由到支持的视频模型服务。
 </Note>
 
 ### 发起真人认证
 
 <Row>
   <Col>
-    <Endpoint method="POST" path="https://api.omnimaas.cn/api/v3/assets/avatar/session" />
+    <Endpoint method="POST" path="https://api.cloubic.com/api/v3/assets/avatar/session" />
 
-    ### 请求头
+    #### 请求头
 
     <Properties>
       <Property name="Authorization" type="string" required>
@@ -555,7 +558,7 @@ done
       </Property>
     </Properties>
 
-    ### 请求参数
+    #### 请求参数
 
     <Properties>
       <Property name="model" type="string">
@@ -573,7 +576,7 @@ done
     <CodeGroup tag="POST" label="/api/v3/assets/avatar/session">
 
 ```bash {{ title: 'cURL' }}
-curl --location 'https://api.omnimaas.cn/api/v3/assets/avatar/session' \
+curl --location 'https://api.cloubic.com/api/v3/assets/avatar/session' \
   --header 'Content-Type: application/json' \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --data '{
@@ -599,9 +602,9 @@ curl --location 'https://api.omnimaas.cn/api/v3/assets/avatar/session' \
 
 <Row>
   <Col>
-    <Endpoint method="POST" path="https://api.omnimaas.cn/api/v3/assets/avatar/result" />
+    <Endpoint method="POST" path="https://api.cloubic.com/api/v3/assets/avatar/result" />
 
-    ### 请求参数
+    #### 请求参数
 
     <Properties>
       <Property name="model" type="string">
@@ -619,7 +622,7 @@ curl --location 'https://api.omnimaas.cn/api/v3/assets/avatar/session' \
     <CodeGroup tag="POST" label="/api/v3/assets/avatar/result">
 
 ```bash {{ title: 'cURL' }}
-curl --location 'https://api.omnimaas.cn/api/v3/assets/avatar/result' \
+curl --location 'https://api.cloubic.com/api/v3/assets/avatar/result' \
   --header 'Content-Type: application/json' \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --data '{
@@ -652,7 +655,7 @@ curl --location 'https://api.omnimaas.cn/api/v3/assets/avatar/result' \
 
 <Row>
   <Col>
-    <Endpoint method="POST" path="https://api.omnimaas.cn/api/v3/assets/groups" />
+    <Endpoint method="POST" path="https://api.cloubic.com/api/v3/assets/groups" />
 
     <Properties>
       <Property name="model" type="string" required>
@@ -671,13 +674,13 @@ curl --location 'https://api.omnimaas.cn/api/v3/assets/avatar/result' \
     <CodeGroup tag="POST" label="/api/v3/assets/groups">
 
 ```bash {{ title: 'cURL' }}
-curl --location 'https://api.omnimaas.cn/api/v3/assets/groups' \
+curl --location 'https://api.cloubic.com/api/v3/assets/groups' \
   --header 'Content-Type: application/json' \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --data '{
     "model": "doubao-seedance-2-0-260128",
-    "Name": "postman-group",
-    "Description": "created from postman"
+    "Name": "brand-assets",
+    "Description": "品牌宣传素材组"
   }'
 ```
 
@@ -690,7 +693,7 @@ curl --location 'https://api.omnimaas.cn/api/v3/assets/groups' \
 
 <Row>
   <Col>
-    <Endpoint method="POST" path="https://api.omnimaas.cn/api/v3/assets" />
+    <Endpoint method="POST" path="https://api.cloubic.com/api/v3/assets" />
 
     <Properties>
       <Property name="model" type="string" required>
@@ -715,15 +718,15 @@ curl --location 'https://api.omnimaas.cn/api/v3/assets/groups' \
     <CodeGroup tag="POST" label="/api/v3/assets">
 
 ```bash {{ title: 'cURL' }}
-curl --location 'https://api.omnimaas.cn/api/v3/assets' \
+curl --location 'https://api.cloubic.com/api/v3/assets' \
   --header 'Content-Type: application/json' \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --data '{
     "model": "doubao-seedance-2-0-260128",
     "GroupId": "group-20260628131415-bqphh",
-    "URL": "https://www.gstatic.com/webp/gallery/1.jpg",
+    "URL": "https://example.com/demo-image.jpg",
     "AssetType": "Image",
-    "Name": "postman-demo-image"
+    "Name": "demo-image"
   }'
 ```
 
@@ -736,7 +739,7 @@ curl --location 'https://api.omnimaas.cn/api/v3/assets' \
 
 <Row>
   <Col>
-    <Endpoint method="POST" path="https://api.omnimaas.cn/api/v3/assets/get" />
+    <Endpoint method="POST" path="https://api.cloubic.com/api/v3/assets/get" />
 
     <Properties>
       <Property name="model" type="string" required>
@@ -752,7 +755,7 @@ curl --location 'https://api.omnimaas.cn/api/v3/assets' \
     <CodeGroup tag="POST" label="/api/v3/assets/get">
 
 ```bash {{ title: 'cURL' }}
-curl --location 'https://api.omnimaas.cn/api/v3/assets/get' \
+curl --location 'https://api.cloubic.com/api/v3/assets/get' \
   --header 'Content-Type: application/json' \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --data '{

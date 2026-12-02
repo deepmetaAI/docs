@@ -5,6 +5,8 @@ export const metadata = {
 
 # 对话补全
 
+<OverseasAccessNotice />
+
 Cloubic 提供统一的对话补全接口，完全兼容 OpenAI Chat Completions API 协议。您只需切换 API 地址和密钥，即可无缝接入，支持 OpenAI、Anthropic、Google 等多家厂商的模型。{{ className: 'lead' }}
 
 <Row>
@@ -22,7 +24,7 @@ Cloubic 提供统一的对话补全接口，完全兼容 OpenAI Chat Completions
 
 ---
 
-## 基础请求 {{ anchor: false }}
+## 基础请求
 
 <Row>
   <Col>
@@ -171,7 +173,7 @@ stream = client.chat.completions.create(
 )
 
 for chunk in stream:
-    if chunk.choices[0].delta.content:
+    if chunk.choices and chunk.choices[0].delta.content:
         print(chunk.choices[0].delta.content, end='', flush=True)
 ```
 
@@ -422,11 +424,12 @@ try:
         if line:
             line = line.decode('utf-8')
             if line.startswith('data: '):
-                data_str = line[6:]
+                data_str = line[6:].strip()
                 if data_str != '[DONE]':
                     chunk = json.loads(data_str)
-                    if chunk['choices'][0]['delta'].get('content'):
-                        print(chunk['choices'][0]['delta']['content'], end='', flush=True)
+                    choices = chunk.get('choices') or []
+                    if choices and choices[0].get('delta', {}).get('content'):
+                        print(choices[0]['delta']['content'], end='', flush=True)
 
 except requests.exceptions.RequestException as e:
     print(f"请求失败: {e}")
@@ -494,22 +497,31 @@ const data = JSON.stringify({
 });
 
 const req = https.request(options, (res) => {
+    if (res.statusCode >= 400) {
+        let errBody = '';
+        res.on('data', (chunk) => { errBody += chunk.toString(); });
+        res.on('end', () => console.error(`HTTP ${res.statusCode}:`, errBody));
+        return;
+    }
+
+    let buffer = '';
     res.on('data', (chunk) => {
-        const lines = chunk.toString().split('\n');
-        lines.forEach(line => {
-            if (line.startsWith('data: ')) {
-                const dataStr = line.slice(6);
-                if (dataStr !== '[DONE]') {
-                    try {
-                        const json = JSON.parse(dataStr);
-                        const content = json.choices[0].delta.content;
-                        if (content) {
-                            process.stdout.write(content);
-                        }
-                    } catch (e) {}
+        buffer += chunk.toString('utf8');
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data: ')) continue;
+            const dataStr = line.slice(6).trim();
+            if (dataStr === '[DONE]') return;
+            try {
+                const json = JSON.parse(dataStr);
+                const content = json.choices?.[0]?.delta?.content;
+                if (content) {
+                    process.stdout.write(content);
                 }
-            }
-        });
+            } catch (e) {}
+        }
     });
 });
 
@@ -585,11 +597,23 @@ func main() {
     }
     defer resp.Body.Close()
 
-    body, _ := io.ReadAll(resp.Body)
+    body, err := io.ReadAll(resp.Body)
+    if err != nil {
+        fmt.Printf("读取响应失败: %v\n", err)
+        return
+    }
+    if resp.StatusCode >= 400 {
+        fmt.Printf("HTTP %d: %s\n", resp.StatusCode, string(body))
+        return
+    }
     var result ChatResponse
-    json.Unmarshal(body, &result)
-
-    fmt.Printf("回复: %s\n", result.Choices[0].Message.Content)
-    fmt.Printf("Token使用: %d\n", result.Usage.TotalTokens)
+    if err := json.Unmarshal(body, &result); err != nil {
+        fmt.Printf("解析响应失败: %v\n", err)
+        return
+    }
+    if len(result.Choices) > 0 {
+        fmt.Printf("回复: %s\n", result.Choices[0].Message.Content)
+        fmt.Printf("Token使用: %d\n", result.Usage.TotalTokens)
+    }
 }
 ```

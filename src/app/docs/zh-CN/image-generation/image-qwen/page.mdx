@@ -49,7 +49,7 @@ Cloubic 目前已支持通义千问和万相系列图像生成模型的统一接
 
     <Properties>
       <Property name="model" type="string" required>
-        创建图片时选择的模型 ID
+        创建图片时选择的模型 ID，如 `wan2.6-t2i`、`wan2.5-t2i-preview`
       </Property>
       <Property name="prompt" type="string" required>
         期望生成图片的文本描述
@@ -129,10 +129,10 @@ print(response.json()['data'][0]['url'])
 
     <Properties>
       <Property name="model" type="string" required>
-        创建图片时选择的模型 ID
+        编辑图片时选择的模型 ID，如 `qwen-image-edit-plus`、`wan2.5-i2i-preview`
       </Property>
       <Property name="prompt" type="string" required>
-        期望生成图片的文本描述
+        期望编辑效果的文本描述
       </Property>
       <Property name="images" type="string | array" required>
         要编辑的图片 URL 或 Base64，支持单张或多张图片
@@ -256,7 +256,7 @@ print(response.json()['data'][0]['url'])
 {
     "data": [
         {
-            "url": "https://dashscope-result-sh.oss-cn-shanghai.aliyuncs.com/...",
+            "url": "https://example.com/generated-image.png",
             "b64_json": "",
             "revised_prompt": ""
         }

@@ -95,13 +95,16 @@ const client = new OpenAI({
     apiKey: 'YOUR_API_KEY'
 });
 
-const response = await client.embeddings.create({
-    model: 'text-embedding-v4',
-    input: 'Cloubic 是一个统一的模型即服务平台',
-    dimensions: 1024
-});
+async function main() {
+    const response = await client.embeddings.create({
+        model: 'text-embedding-v4',
+        input: 'Cloubic 是一个统一的模型即服务平台',
+        dimensions: 1024
+    });
+    console.log(response.data[0].embedding.slice(0, 5));
+}
 
-console.log(response.data[0].embedding.slice(0, 5));
+main();
 ```
 
     </CodeGroup>
@@ -130,17 +133,17 @@ console.log(response.data[0].embedding.slice(0, 5));
       <Property name="data[].index" type="integer">
         输入文本的索引
       </Property>
-      <Property name="data[].embedding" type="array">
-        向量数组
+      <Property name="data[].embedding" type="array | string">
+        向量数据（`encoding_format` 为 `float` 时返回浮点数组，为 `base64` 时返回 Base64 字符串）
       </Property>
       <Property name="usage" type="object">
         使用统计信息
       </Property>
       <Property name="usage.prompt_tokens" type="integer">
-        输入使用的令牌数
+        输入使用的 Token 数
       </Property>
       <Property name="usage.total_tokens" type="integer">
-        使用的总令牌数
+        使用的总 Token 数
       </Property>
     </Properties>
   </Col>
@@ -155,7 +158,7 @@ console.log(response.data[0].embedding.slice(0, 5));
         {
             "object": "embedding",
             "index": 0,
-            "embedding": [0.0123, -0.0456, 0.0789, ...]
+            "embedding": [0.0123, -0.0456, 0.0789]
         }
     ],
     "usage": {
@@ -275,16 +278,19 @@ print(response.json())
         相关性分数
       </Property>
       <Property name="results[].document" type="object">
-        文档内容
+        文档对象，包含原文 `text` 字段
+      </Property>
+      <Property name="results[].document.text" type="string">
+        文档原文内容
       </Property>
       <Property name="usage" type="object">
         使用统计信息
       </Property>
       <Property name="usage.prompt_tokens" type="integer">
-        输入使用的令牌数
+        输入使用的 Token 数
       </Property>
       <Property name="usage.total_tokens" type="integer">
-        使用的总令牌数
+        使用的总 Token 数
       </Property>
     </Properties>
   </Col>

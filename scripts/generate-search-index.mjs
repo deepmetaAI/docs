@@ -1,77 +1,106 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { slugifyWithCounter } from '@sindresorhus/slugify'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const docsDir = path.join(__dirname, '../src/app/docs/zh-CN')
 const outputFile = path.join(__dirname, '../src/lib/search-data.json')
+const sitemapFile = path.join(__dirname, '../public/sitemap.xml')
+const siteBaseUrl = process.env.SITE_URL || 'https://docs.cloubic.com'
+
+function stripCodeBlocks(content) {
+  return content.replace(/```[\s\S]*?```/g, '')
+}
 
 function extractTextFromMdx(content) {
-  // Remove export statements
+  // Remove export / import statements
   content = content.replace(/export\s+const\s+metadata\s*=\s*\{[\s\S]*?\}/g, '')
-  
-  // Remove import statements
   content = content.replace(/import\s+.*?from\s+['"].*?['"]/g, '')
-  
-  // Remove JSX components but keep text content
-  content = content.replace(/<(\w+)[^>]*\/>/g, '') // self-closing tags
-  content = content.replace(/<(\w+)[^>]*>([\s\S]*?)<\/\1>/g, '$2') // paired tags
-  
-  // Remove code blocks but keep inline code content
-  content = content.replace(/```[\s\S]*?```/g, '')
-  
-  // Remove markdown links but keep text
-  content = content.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-  
-  // Remove markdown images
-  content = content.replace(/!\[([^\]]*)\]\([^)]+\)/g, '')
-  
-  // Remove HTML comments
+
+  // Remove code blocks before inline cleanup
+  content = stripCodeBlocks(content)
+
+  // Remove HTML comments & frontmatter
   content = content.replace(/<!--[\s\S]*?-->/g, '')
-  
-  // Remove frontmatter
   content = content.replace(/^---[\s\S]*?---/g, '')
-  
-  // Remove markdown formatting
-  content = content.replace(/[*_~`#]+/g, '')
-  
-  // Remove extra whitespace
+
+  // Remove MDX annotations like {{ className: 'lead' }}
+  content = content.replace(/\{\{[\s\S]*?\}\}/g, '')
+
+  // Remove markdown images BEFORE markdown links
+  content = content.replace(/!\[([^\]]*)\]\([^)]+\)/g, '')
+
+  // Remove markdown links but keep link text
+  content = content.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+
+  // Remove all JSX/HTML tags (handles nested tags cleanly)
+  content = content.replace(/<\/?[A-Za-z][^>]*>/g, ' ')
+
+  // Remove horizontal rules and markdown formatting (preserve underscores inside identifiers!)
+  content = content.replace(/^\s*[-*_]{3,}\s*$/gm, '')
+  content = content.replace(/[*~`#]+/g, '')
+  content = content.replace(/(^|\s)_+|_+(\s|$)/g, '$1$2')
+
+  // Collapse whitespace
   content = content.replace(/\s+/g, ' ').trim()
-  
+
   return content
 }
 
 function extractTitle(content) {
-  // Try to get title from metadata
-  const metadataMatch = content.match(/export\s+const\s+metadata\s*=\s*\{[\s\S]*?title:\s*['"]([^'"]+)['"]/);
+  const metadataMatch = content.match(
+    /export\s+const\s+metadata\s*=\s*\{[\s\S]*?title:\s*['"]([^'"]+)['"]/,
+  )
   if (metadataMatch) {
     return metadataMatch[1]
   }
-  
-  // Try to get first h1
+
   const h1Match = content.match(/^#\s+(.+)$/m)
   if (h1Match) {
-    return h1Match[1].trim()
+    return h1Match[1].replace(/\{\{[\s\S]*?\}\}/g, '').trim()
   }
-  
+
   return ''
 }
 
+function cleanHeadingTitle(raw) {
+  return raw
+    .replace(/\{\{[\s\S]*?\}\}/g, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*~]+/g, '')
+    .trim()
+}
+
 function extractSections(content) {
-  const sections = []
+  const stripped = stripCodeBlocks(content)
+  const slugify = slugifyWithCounter()
   const h2Regex = /^##\s+(.+)$/gm
+  const matches = []
   let match
-  
-  while ((match = h2Regex.exec(content)) !== null) {
-    sections.push({
-      title: match[1].trim(),
-      anchor: match[1].trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '')
+
+  while ((match = h2Regex.exec(stripped)) !== null) {
+    matches.push({
+      rawTitle: match[1],
+      index: match.index,
+      endOfLine: match.index + match[0].length,
     })
   }
-  
-  return sections
+
+  return matches.map((item, idx) => {
+    const title = cleanHeadingTitle(item.rawTitle)
+    const nextStart =
+      idx + 1 < matches.length ? matches[idx + 1].index : stripped.length
+    const sectionBody = stripped.slice(item.endOfLine, nextStart)
+    return {
+      title,
+      anchor: slugify(title),
+      content: extractTextFromMdx(sectionBody).slice(0, 1200),
+    }
+  })
 }
 
 function getUrlFromPath(filePath) {
@@ -80,7 +109,7 @@ function getUrlFromPath(filePath) {
     .replace(/page\.mdx$/, '')
     .replace(/\\/g, '/')
     .replace(/\/$/, '')
-  
+
   if (urlPath === '') {
     return '/docs/zh-CN'
   }
@@ -88,58 +117,79 @@ function getUrlFromPath(filePath) {
 }
 
 function walkDir(dir, results = []) {
-  const files = fs.readdirSync(dir)
-  
+  const files = fs.readdirSync(dir).sort()
+
   for (const file of files) {
     const filePath = path.join(dir, file)
     const stat = fs.statSync(filePath)
-    
+
     if (stat.isDirectory()) {
-      // Skip backup directories
       if (file.startsWith('.')) continue
       walkDir(filePath, results)
     } else if (file === 'page.mdx') {
       results.push(filePath)
     }
   }
-  
+
   return results
+}
+
+function generateSitemap(urls) {
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ]
+
+  for (const url of urls) {
+    const priority = url === '/docs/zh-CN' ? '1.0' : '0.8'
+    lines.push('  <url>')
+    lines.push(`    <loc>${siteBaseUrl}${url}</loc>`)
+    lines.push('    <changefreq>weekly</changefreq>')
+    lines.push(`    <priority>${priority}</priority>`)
+    lines.push('  </url>')
+  }
+
+  lines.push('</urlset>')
+  lines.push('')
+  fs.writeFileSync(sitemapFile, lines.join('\n'), 'utf-8')
 }
 
 function generateSearchIndex() {
   const mdxFiles = walkDir(docsDir)
   const searchData = []
-  
+  const urls = []
+
   for (const filePath of mdxFiles) {
     const content = fs.readFileSync(filePath, 'utf-8')
     const url = getUrlFromPath(filePath)
+    urls.push(url)
     const title = extractTitle(content)
     const textContent = extractTextFromMdx(content)
     const sections = extractSections(content)
-    
-    // Add main page entry
+
     searchData.push({
       url,
       title: title || url.split('/').pop() || 'Untitled',
       pageTitle: title || url.split('/').pop() || 'Untitled',
-      content: textContent.slice(0, 2000) // Limit content length
+      content: textContent.slice(0, 4000),
     })
-    
-    // Add section entries
+
     for (const section of sections) {
       searchData.push({
-        url: `${url}#${section.anchor}`,
+        url: section.anchor ? `${url}#${section.anchor}` : url,
         title: section.title,
         pageTitle: title || url.split('/').pop() || 'Untitled',
-        content: textContent.slice(0, 500),
-        section: section.title
+        content: section.content || textContent.slice(0, 500),
+        section: section.title,
       })
     }
   }
-  
-  // Write to JSON file
+
   fs.writeFileSync(outputFile, JSON.stringify(searchData, null, 2), 'utf-8')
-  console.log(`Generated search index with ${searchData.length} entries`)
+  generateSitemap(urls)
+  console.log(
+    `Generated search index (${searchData.length} entries) and sitemap (${urls.length} URLs)`,
+  )
 }
 
 generateSearchIndex()

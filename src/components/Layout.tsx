@@ -8,30 +8,9 @@ import { HeroPattern } from '@/components/HeroPattern'
 import { Navigation } from '@/components/Navigation'
 import { type Section, SectionProvider } from '@/components/SectionProvider'
 import { TableOfContents } from '@/components/TableOfContents'
+import { normalizePathname } from '@/lib/navigation'
 
-const hideTocPages = [
-  '/docs/zh-CN/text-chat/chat-completions',
-  '/docs/zh-CN/image-generation/image-openai',
-  '/docs/zh-CN/image-generation/image-qwen',
-  '/docs/zh-CN/image-generation/image-gemini',
-  '/docs/zh-CN/image-generation/image-doubao',
-  '/docs/zh-CN/video-generation/video-vidu',
-  '/docs/zh-CN/video-generation/video-kling',
-  '/docs/zh-CN/video-generation/video-sora',
-  '/docs/zh-CN/video-generation/video-jimeng',
-  '/docs/zh-CN/video-generation/video-doubao-seedance-2',
-  '/docs/zh-CN/video-generation/video-wan',
-  '/docs/zh-CN/video-generation/video-minimax',
-  '/docs/zh-CN/video-generation/video-minimax-h3',
-  '/docs/zh-CN/video-generation/video-sdance-2-5',
-  '/docs/zh-CN/video-generation/video-magi-2',
-  '/docs/zh-CN/embedding-rerank/embedding-rerank',
-  '/docs/zh-CN/sdk-integration/sdk-openai',
-  '/docs/zh-CN/sdk-integration/sdk-anthropic',
-  '/docs/zh-CN/sdk-integration/sdk-google',
-  '/docs/zh-CN/client-tools/openclaw',
-  '/docs/zh-CN/client-tools/cherry-studio',
-]
+const showTocPages = ['/docs/zh-CN']
 
 export function Layout({
   children,
@@ -40,8 +19,8 @@ export function Layout({
   children: React.ReactNode
   allSections: Record<string, Array<Section>>
 }) {
-  let pathname = usePathname()
-  const showToc = !hideTocPages.includes(pathname)
+  let pathname = normalizePathname(usePathname())
+  const showToc = showTocPages.includes(pathname)
 
   return (
     <SectionProvider sections={allSections[pathname] ?? []}>
@@ -77,7 +56,7 @@ export function Layout({
             {/* 右侧目录 - 固定在右边 */}
             {showToc && (
               <aside className="hidden w-56 flex-shrink-0 xl:block">
-                <div className="fixed top-14 w-56 pt-14 pr-6 md:top-[5.5rem]">
+                <div className="fixed top-14 max-h-[calc(100vh-3.5rem)] w-56 overflow-y-auto pt-14 pr-6 pb-8 md:top-[5.5rem] md:max-h-[calc(100vh-5.5rem)]">
                   <TableOfContents />
                 </div>
               </aside>

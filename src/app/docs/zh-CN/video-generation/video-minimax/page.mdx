@@ -69,7 +69,7 @@ Cloubic 目前已支持对 MiniMax 海螺（Hailuo）视频大模型的统一接
         </Options>
       </Property>
       <Property name="metadata" type="object">
-        扩展参数（JSON 字符串格式）
+        扩展参数（JSON 对象格式）
         <Properties>
           <Property name="prompt_optimizer" type="boolean">
             是否自动优化 prompt，默认为 `true`。设为 `false` 可进行更精确的控制
@@ -201,7 +201,7 @@ axios.post(url, data, { headers })
         </Options>
       </Property>
       <Property name="metadata" type="object">
-        扩展参数（JSON 字符串格式）
+        扩展参数（JSON 对象格式）
         <Properties>
           <Property name="first_frame_image" type="string">
             首帧图片 URL 或 Base64 编码（当 images 参数存在时，此字段会被自动填充）
@@ -337,7 +337,7 @@ curl -X POST https://api.cloubic.com/v1/video/generations \
         </Options>
       </Property>
       <Property name="metadata" type="object">
-        扩展参数（JSON 字符串格式）
+        扩展参数（JSON 对象格式）
         <Properties>
           <Property name="first_frame_image" type="string">
             首帧图片 URL 或 Base64 编码（当 images 参数存在时，此字段会被自动填充为第一张图片）
@@ -444,7 +444,7 @@ curl -X POST https://api.cloubic.com/v1/video/generations \
     <CodeGroup tag="GET" label="/v1/video/generations/{task_id}">
 
 ```bash {{ title: 'cURL' }}
-curl https://api.cloubic.com/v1/video/generations/{video_id} \
+curl https://api.cloubic.com/v1/video/generations/{task_id} \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
@@ -454,7 +454,7 @@ curl https://api.cloubic.com/v1/video/generations/{video_id} \
 
 ```json {{ title: '响应' }}
 {
-  "id": "{video_id}",
+  "id": "task_123456",
   "object": "video",
   "model": "MiniMax-Hailuo-02",
   "created_at": 1640995200,
