@@ -1,0 +1,367 @@
+export const metadata = {
+  title: 'MAGI-2 视频生成',
+  description: 'Cloubic MAGI-2 视频生成接口，采用 Ark 兼容协议，支持文生视频、图生视频和参考生视频。',
+}
+
+# MAGI-2 视频生成
+
+Cloubic 已支持 Sand AI MAGI-2 视频模型。通过 Ark 兼容视频生成接口，可以使用统一的 `magi-2` 模型发起文生视频、图生视频和参考生视频任务。{{ className: 'lead' }}
+
+<Note>
+  视频生成是异步任务。提交请求后请保存返回的任务 `id`，并轮询任务查询接口获取最终视频。
+</Note>
+
+---
+
+## 支持模型
+
+<Properties>
+  <Property name="magi-2" type="model">
+    自动根据 `content` 中的输入素材识别并执行文生视频、图生视频或参考生视频（需传小写 `magi-2`）。
+  </Property>
+</Properties>
+
+自动模式的选择规则：只传文本项时使用文生视频；传入 `first_frame`（可选 `last_frame`）图片时使用图生视频；传入 `reference_image`、`reference_video` 或 `reference_audio` 时使用参考生视频。
+
+---
+
+## 创建视频任务
+
+<Row>
+  <Col>
+    <Endpoint method="POST" path="https://api.cloubic.com/api/v3/contents/generations/tasks" />
+
+    ### 请求头
+
+    <Properties>
+      <Property name="Authorization" type="string" required>
+        Bearer Token，格式：`Bearer YOUR_API_KEY`
+      </Property>
+      <Property name="Content-Type" type="string" required>
+        请求体格式，固定为 `application/json`
+      </Property>
+    </Properties>
+
+    ### 请求参数
+
+    <Properties>
+      <Property name="model" type="string" required>
+        模型 ID，固定传小写 `magi-2`。
+      </Property>
+      <Property name="content" type="array" required>
+        多模态内容数组，支持 `text`、`image_url`、`video_url` 和 `audio_url`，通过 `role` 区分媒体用途。
+      </Property>
+      <Property name="duration" type="integer">
+        视频时长，单位为秒，例如 `5`、`10`。
+      </Property>
+      <Property name="ratio" type="string">
+        视频宽高比，例如 `16:9`、`9:16`。图生视频请求体中仍需提供 `ratio`，但输出画幅实际跟随首帧图片。
+      </Property>
+      <Property name="resolution" type="string">
+        输出分辨率，例如 `1080p`。
+      </Property>
+      <Property name="generate_audio" type="boolean">
+        是否生成音频，例如 `true`。
+      </Property>
+    </Properties>
+  </Col>
+  <Col sticky>
+    <CodeGroup tag="POST" label="/api/v3/contents/generations/tasks">
+
+```bash {{ title: 'cURL' }}
+curl -sS -X POST "https://api.cloubic.com/api/v3/contents/generations/tasks" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "magi-2",
+    "content": [
+      {
+        "type": "text",
+        "text": "黄昏的海边，镜头沿步道缓慢推进，保留海浪声。"
+      }
+    ],
+    "duration": 5,
+    "ratio": "16:9",
+    "resolution": "1080p",
+    "generate_audio": true
+  }'
+```
+
+```python {{ title: 'Python' }}
+import requests
+
+url = 'https://api.cloubic.com/api/v3/contents/generations/tasks'
+headers = {
+    'Authorization': 'Bearer YOUR_API_KEY',
+    'Content-Type': 'application/json',
+}
+data = {
+    'model': 'magi-2',
+    'content': [
+        {
+            'type': 'text',
+            'text': '黄昏的海边，镜头沿步道缓慢推进，保留海浪声。',
+        }
+    ],
+    'duration': 5,
+    'ratio': '16:9',
+    'resolution': '1080p',
+    'generate_audio': True,
+}
+response = requests.post(url, headers=headers, json=data)
+print(response.json())
+```
+
+```javascript {{ title: 'Node.js' }}
+const response = await fetch(
+  'https://api.cloubic.com/api/v3/contents/generations/tasks',
+  {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer YOUR_API_KEY',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'magi-2',
+      content: [
+        {
+          type: 'text',
+          text: '黄昏的海边，镜头沿步道缓慢推进，保留海浪声。',
+        },
+      ],
+      duration: 5,
+      ratio: '16:9',
+      resolution: '1080p',
+      generate_audio: true,
+    }),
+  },
+)
+
+console.log(await response.json())
+```
+
+    </CodeGroup>
+  </Col>
+</Row>
+
+---
+
+## 图生视频
+
+在 `content` 中使用 `first_frame` 和 `last_frame` 指定首尾帧图片时，会自动执行图生视频任务：
+
+<CodeGroup tag="POST" label="/api/v3/contents/generations/tasks">
+
+```json {{ title: '请求体' }}
+{
+  "model": "magi-2",
+  "content": [
+    {
+      "type": "text",
+      "text": "镜头从室内移向阳台，保留轻微风声。"
+    },
+    {
+      "type": "image_url",
+      "role": "first_frame",
+      "image_url": {"url": "https://example.com/first.jpg"}
+    },
+    {
+      "type": "image_url",
+      "role": "last_frame",
+      "image_url": {"url": "https://example.com/last.jpg"}
+    }
+  ],
+  "duration": 5,
+  "ratio": "16:9",
+  "resolution": "1080p",
+  "generate_audio": true
+}
+```
+
+```bash {{ title: 'cURL' }}
+curl -sS -X POST "https://api.cloubic.com/api/v3/contents/generations/tasks" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "magi-2",
+    "content": [
+      {
+        "type": "text",
+        "text": "镜头从室内移向阳台，保留轻微风声。"
+      },
+      {
+        "type": "image_url",
+        "role": "first_frame",
+        "image_url": {"url": "https://example.com/first.jpg"}
+      },
+      {
+        "type": "image_url",
+        "role": "last_frame",
+        "image_url": {"url": "https://example.com/last.jpg"}
+      }
+    ],
+    "duration": 5,
+    "ratio": "16:9",
+    "resolution": "1080p",
+    "generate_audio": true
+  }'
+```
+
+</CodeGroup>
+
+只使用首帧时，删除 `last_frame` 媒体项即可。请求体中仍需携带 `ratio` 字段，但图生视频的输出画幅跟随首帧图片。
+
+---
+
+## 参考生视频
+
+参考图片、参考视频和参考音频共用同一个 `content` 数组，通过 `role` 区分素材类型，提交后会自动执行参考生视频任务：
+
+<CodeGroup tag="POST" label="/api/v3/contents/generations/tasks">
+
+```json {{ title: '请求体' }}
+{
+  "model": "magi-2",
+  "content": [
+    {
+      "type": "text",
+      "text": "使用参考图中的场景，匹配参考视频的运镜和参考音频的环境声。"
+    },
+    {
+      "type": "image_url",
+      "role": "reference_image",
+      "image_url": {"url": "https://example.com/scene.jpg"}
+    },
+    {
+      "type": "video_url",
+      "role": "reference_video",
+      "video_url": {"url": "https://example.com/motion.mp4"}
+    },
+    {
+      "type": "audio_url",
+      "role": "reference_audio",
+      "audio_url": {"url": "https://example.com/ambience.wav"}
+    }
+  ],
+  "duration": 10,
+  "ratio": "9:16",
+  "resolution": "1080p",
+  "generate_audio": true
+}
+```
+
+```bash {{ title: 'cURL' }}
+curl -sS -X POST "https://api.cloubic.com/api/v3/contents/generations/tasks" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "magi-2",
+    "content": [
+      {
+        "type": "text",
+        "text": "使用参考图中的场景，匹配参考视频的运镜和参考音频的环境声。"
+      },
+      {
+        "type": "image_url",
+        "role": "reference_image",
+        "image_url": {"url": "https://example.com/scene.jpg"}
+      },
+      {
+        "type": "video_url",
+        "role": "reference_video",
+        "video_url": {"url": "https://example.com/motion.mp4"}
+      },
+      {
+        "type": "audio_url",
+        "role": "reference_audio",
+        "audio_url": {"url": "https://example.com/ambience.wav"}
+      }
+    ],
+    "duration": 10,
+    "ratio": "9:16",
+    "resolution": "1080p",
+    "generate_audio": true
+  }'
+```
+
+</CodeGroup>
+
+### `content` 角色
+
+| 类型 | `role` | 媒体字段 | 说明 |
+| --- | --- | --- | --- |
+| `text` | - | `text` | 文本提示词 |
+| `image_url` | `first_frame` | `image_url.url` | 图生视频首帧图片 |
+| `image_url` | `last_frame` | `image_url.url` | 图生视频尾帧图片（可选） |
+| `image_url` | `reference_image` | `image_url.url` | 参考图片 |
+| `video_url` | `reference_video` | `video_url.url` | 参考视频 |
+| `audio_url` | `reference_audio` | `audio_url.url` | 参考音频 |
+
+---
+
+## 查询视频任务
+
+提交任务成功后，保存响应中的 `id`，通过查询接口轮询任务状态并获取最终视频地址。
+
+<Row>
+  <Col>
+    <Endpoint method="GET" path="https://api.cloubic.com/api/v3/contents/generations/tasks/{task_id}" />
+
+    ### 请求头与路径参数
+
+    <Properties>
+      <Property name="task_id" type="string" required>
+        创建任务响应中返回的任务 `id`。
+      </Property>
+      <Property name="Authorization" type="string" required>
+        Bearer Token，格式：`Bearer YOUR_API_KEY`
+      </Property>
+    </Properties>
+
+    ### 结果字段
+
+    任务完成后，生成的视频链接会返回在响应的 `content.video_url` 字段中。
+  </Col>
+  <Col sticky>
+    <CodeGroup tag="GET" label="/api/v3/contents/generations/tasks/{task_id}">
+
+```bash {{ title: 'cURL' }}
+curl -sS "https://api.cloubic.com/api/v3/contents/generations/tasks/{task_id}" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+```python {{ title: 'Python' }}
+import requests
+
+task_id = '替换为提交响应中的实际任务ID'
+url = f'https://api.cloubic.com/api/v3/contents/generations/tasks/{task_id}'
+headers = {
+    'Authorization': 'Bearer YOUR_API_KEY',
+}
+response = requests.get(url, headers=headers)
+print(response.json())
+```
+
+```json {{ title: '响应示例' }}
+{
+  "id": "task_01JXXXXXXXXXXXX",
+  "model": "magi-2",
+  "status": "succeeded",
+  "content": {
+    "video_url": "https://example.com/result.mp4"
+  }
+}
+```
+
+    </CodeGroup>
+  </Col>
+</Row>
+
+---
+
+## 注意事项
+
+- 请求中的 `model` 请固定使用小写 `magi-2`。
+- 图片、视频和音频素材请使用公网可下载的 HTTPS 地址。
+- 图生视频只传首帧时可省略 `last_frame`，请求体仍需保留 `ratio` 字段，输出画幅跟随首帧图片。
+- 查询接口返回的 `content.video_url` 下载地址具有时效性，任务完成后请及时下载并转存到自己的存储服务。

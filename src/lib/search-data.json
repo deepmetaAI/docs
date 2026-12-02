@@ -746,6 +746,54 @@
     "section": "注意事项"
   },
   {
+    "url": "/docs/zh-CN/video-generation/video-magi-2",
+    "title": "MAGI-2 视频生成",
+    "pageTitle": "MAGI-2 视频生成",
+    "content": "MAGI-2 视频生成 Cloubic 已支持 Sand AI MAGI-2 视频模型。通过 Ark 兼容视频生成接口，可以使用统一的 magi-2 模型发起文生视频、图生视频和参考生视频任务。{{ className: 'lead' }} 视频生成是异步任务。提交请求后请保存返回的任务 id，并轮询任务查询接口获取最终视频。 --- 支持模型 <Property name=\"magi-2\" type=\"model\"> 自动根据 content 中的输入素材识别并执行文生视频、图生视频或参考生视频（需传小写 magi-2）。 </Property> 自动模式的选择规则：只传文本项时使用文生视频；传入 firstframe（可选 lastframe）图片时使用图生视频；传入 referenceimage、referencevideo 或 referenceaudio 时使用参考生视频。 --- 创建视频任务 <Col> 请求头 <Properties> <Property name=\"Authorization\" type=\"string\" required> Bearer Token，格式：Bearer YOURAPIKEY </Property> <Property name=\"Content-Type\" type=\"string\" required> 请求体格式，固定为 application/json </Property> </Properties> 请求参数 <Properties> <Property name=\"model\" type=\"string\" required> 模型 ID，固定传小写 magi-2。 </Property> <Property name=\"content\" type=\"array\" required> 多模态内容数组，支持 text、imageurl、videourl 和 audiourl，通过 role 区分媒体用途。 </Property> <Property name=\"duration\" type=\"integer\"> 视频时长，单位为秒，例如 5、10。 </Property> <Property name=\"ratio\" type=\"string\"> 视频宽高比，例如 16:9、9:16。图生视频请求体中仍需提供 ratio，但输出画幅实际跟随首帧图片。 </Property> <Property name=\"resolution\" type=\"string\"> 输出分辨率，例如 1080p。 </Property> <Property name=\"generateaudio\" type=\"boolean\"> 是否生成音频，例如 true。 </Property> </Properties> </Col> <Col sticky> <CodeGroup tag=\"POST\" label=\"/api/v3/contents/generations/tasks\"> </CodeGroup> </Col> --- 图生视频 在 content 中使用 firstframe 和 lastframe 指定首尾帧图片时，会自动执行图生视频任务： 只使用首帧时，删除 lastframe 媒体项即可。请求体中仍需携带 ratio 字段，但图生视频的输出画幅跟随首帧图片。 --- 参考生视频 参考图片、参考视频和参考音频共用同一个 content 数组，通过 role 区分素材类型，提交后会自动执行参考生视频任务： content 角色 | 类型 | role | 媒体字段 | 说明 | | --- | --- | --- | --- | | text | - | text | 文本提示词 | | imageurl | firstframe | imageurl.url | 图生视频首帧图片 | | imageurl | lastframe | imageurl.url | 图生视频尾帧图片（可选） | | imageurl | referenceimage | imageurl.url | 参考图片 | | videourl | referencevideo | videourl.url | 参考视频 | | audiourl | referenceaudio | audiourl.url | 参考音频 | --- 查询视频任务 提交任务成功后，保存响应中的 id，通过查询接口轮询任务状态并获取最终视频地址。 <Col> 请求头与路径参数 <Properties> <Property name=\"taskid\" type=\"string\" required> 创建任务响应中返回的任务 id"
+  },
+  {
+    "url": "/docs/zh-CN/video-generation/video-magi-2#",
+    "title": "支持模型",
+    "pageTitle": "MAGI-2 视频生成",
+    "content": "MAGI-2 视频生成 Cloubic 已支持 Sand AI MAGI-2 视频模型。通过 Ark 兼容视频生成接口，可以使用统一的 magi-2 模型发起文生视频、图生视频和参考生视频任务。{{ className: 'lead' }} 视频生成是异步任务。提交请求后请保存返回的任务 id，并轮询任务查询接口获取最终视频。 --- 支持模型 <Property name=\"magi-2\" type=\"model\"> 自动根据 content 中的输入素材识别并执行文生视频、图生视频或参考生视频（需传小写 magi-2）。 </Property> 自动模式的选择规则：只传文本项时使用文生视频；传入 firstframe（可选 lastframe）图片时使用图生视频；传入 referenceimage、referencevideo 或 referenceaudio 时使用参考生视频。 --- 创建视频任务 <Col> 请求头 <Properties> <Property name=\"Authorization\" type=\"string\" required> Bearer Token，",
+    "section": "支持模型"
+  },
+  {
+    "url": "/docs/zh-CN/video-generation/video-magi-2#",
+    "title": "创建视频任务",
+    "pageTitle": "MAGI-2 视频生成",
+    "content": "MAGI-2 视频生成 Cloubic 已支持 Sand AI MAGI-2 视频模型。通过 Ark 兼容视频生成接口，可以使用统一的 magi-2 模型发起文生视频、图生视频和参考生视频任务。{{ className: 'lead' }} 视频生成是异步任务。提交请求后请保存返回的任务 id，并轮询任务查询接口获取最终视频。 --- 支持模型 <Property name=\"magi-2\" type=\"model\"> 自动根据 content 中的输入素材识别并执行文生视频、图生视频或参考生视频（需传小写 magi-2）。 </Property> 自动模式的选择规则：只传文本项时使用文生视频；传入 firstframe（可选 lastframe）图片时使用图生视频；传入 referenceimage、referencevideo 或 referenceaudio 时使用参考生视频。 --- 创建视频任务 <Col> 请求头 <Properties> <Property name=\"Authorization\" type=\"string\" required> Bearer Token，",
+    "section": "创建视频任务"
+  },
+  {
+    "url": "/docs/zh-CN/video-generation/video-magi-2#",
+    "title": "图生视频",
+    "pageTitle": "MAGI-2 视频生成",
+    "content": "MAGI-2 视频生成 Cloubic 已支持 Sand AI MAGI-2 视频模型。通过 Ark 兼容视频生成接口，可以使用统一的 magi-2 模型发起文生视频、图生视频和参考生视频任务。{{ className: 'lead' }} 视频生成是异步任务。提交请求后请保存返回的任务 id，并轮询任务查询接口获取最终视频。 --- 支持模型 <Property name=\"magi-2\" type=\"model\"> 自动根据 content 中的输入素材识别并执行文生视频、图生视频或参考生视频（需传小写 magi-2）。 </Property> 自动模式的选择规则：只传文本项时使用文生视频；传入 firstframe（可选 lastframe）图片时使用图生视频；传入 referenceimage、referencevideo 或 referenceaudio 时使用参考生视频。 --- 创建视频任务 <Col> 请求头 <Properties> <Property name=\"Authorization\" type=\"string\" required> Bearer Token，",
+    "section": "图生视频"
+  },
+  {
+    "url": "/docs/zh-CN/video-generation/video-magi-2#",
+    "title": "参考生视频",
+    "pageTitle": "MAGI-2 视频生成",
+    "content": "MAGI-2 视频生成 Cloubic 已支持 Sand AI MAGI-2 视频模型。通过 Ark 兼容视频生成接口，可以使用统一的 magi-2 模型发起文生视频、图生视频和参考生视频任务。{{ className: 'lead' }} 视频生成是异步任务。提交请求后请保存返回的任务 id，并轮询任务查询接口获取最终视频。 --- 支持模型 <Property name=\"magi-2\" type=\"model\"> 自动根据 content 中的输入素材识别并执行文生视频、图生视频或参考生视频（需传小写 magi-2）。 </Property> 自动模式的选择规则：只传文本项时使用文生视频；传入 firstframe（可选 lastframe）图片时使用图生视频；传入 referenceimage、referencevideo 或 referenceaudio 时使用参考生视频。 --- 创建视频任务 <Col> 请求头 <Properties> <Property name=\"Authorization\" type=\"string\" required> Bearer Token，",
+    "section": "参考生视频"
+  },
+  {
+    "url": "/docs/zh-CN/video-generation/video-magi-2#",
+    "title": "查询视频任务",
+    "pageTitle": "MAGI-2 视频生成",
+    "content": "MAGI-2 视频生成 Cloubic 已支持 Sand AI MAGI-2 视频模型。通过 Ark 兼容视频生成接口，可以使用统一的 magi-2 模型发起文生视频、图生视频和参考生视频任务。{{ className: 'lead' }} 视频生成是异步任务。提交请求后请保存返回的任务 id，并轮询任务查询接口获取最终视频。 --- 支持模型 <Property name=\"magi-2\" type=\"model\"> 自动根据 content 中的输入素材识别并执行文生视频、图生视频或参考生视频（需传小写 magi-2）。 </Property> 自动模式的选择规则：只传文本项时使用文生视频；传入 firstframe（可选 lastframe）图片时使用图生视频；传入 referenceimage、referencevideo 或 referenceaudio 时使用参考生视频。 --- 创建视频任务 <Col> 请求头 <Properties> <Property name=\"Authorization\" type=\"string\" required> Bearer Token，",
+    "section": "查询视频任务"
+  },
+  {
+    "url": "/docs/zh-CN/video-generation/video-magi-2#",
+    "title": "注意事项",
+    "pageTitle": "MAGI-2 视频生成",
+    "content": "MAGI-2 视频生成 Cloubic 已支持 Sand AI MAGI-2 视频模型。通过 Ark 兼容视频生成接口，可以使用统一的 magi-2 模型发起文生视频、图生视频和参考生视频任务。{{ className: 'lead' }} 视频生成是异步任务。提交请求后请保存返回的任务 id，并轮询任务查询接口获取最终视频。 --- 支持模型 <Property name=\"magi-2\" type=\"model\"> 自动根据 content 中的输入素材识别并执行文生视频、图生视频或参考生视频（需传小写 magi-2）。 </Property> 自动模式的选择规则：只传文本项时使用文生视频；传入 firstframe（可选 lastframe）图片时使用图生视频；传入 referenceimage、referencevideo 或 referenceaudio 时使用参考生视频。 --- 创建视频任务 <Col> 请求头 <Properties> <Property name=\"Authorization\" type=\"string\" required> Bearer Token，",
+    "section": "注意事项"
+  },
+  {
     "url": "/docs/zh-CN/video-generation/video-minimax",
     "title": "MiniMax 海螺视频生成",
     "pageTitle": "MiniMax 海螺视频生成",
