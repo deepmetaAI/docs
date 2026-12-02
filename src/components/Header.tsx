@@ -4,7 +4,7 @@ import { forwardRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useScroll, useTransform, type MotionStyle } from 'framer-motion'
 
 import { Button } from '@/components/Button'
 import { Logo } from '@/components/Logo'
@@ -74,7 +74,7 @@ export const Header = forwardRef<
         {
           '--bg-opacity-light': bgOpacityLight,
           '--bg-opacity-dark': bgOpacityDark,
-        } as React.CSSProperties
+        } as MotionStyle
       }
     >
       {/* 第一行：Logo、搜索和操作按钮 */}
